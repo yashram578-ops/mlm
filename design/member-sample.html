@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Almighty member pages: sample</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* SAMPLE ONLY: for checking the look. No real login, no real data. */
+:root {
+  --ink: #17203f;
+  --soft: #51597a;
+  --action: #26317d;      /* every main button, in every theme */
+  --marigold: #ffc22e;    /* only for "you can add here" */
+  --page: #e6ebf5;
+  --line: #ccd4e6;
+  --green: #0b6b3a;  --green-pale: #dff2e6;
+  --orange: #b34700; --orange-pale: #ffead9;
+  --red: #b3261e;    --red-pale: #fde5e3;
+  --head: "Baloo 2", "Nirmala UI", sans-serif;
+  --body: "Mukta", "Nirmala UI", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 18px/1.4 var(--body); color: var(--ink); background: #cfd7e8; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button:focus-visible, input:focus-visible, h1:focus-visible { outline: 4px solid var(--marigold); outline-offset: 2px; }
+h1, h2, .num { font-family: var(--head); line-height: 1.15; }
+svg.i { width: 1.4em; height: 1.4em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the checking desk around the phone */
+.desk { min-height: 100vh; display: flex; justify-content: center; align-items: center; gap: 56px; padding: 24px; }
+.panel { width: 280px; }
+.panel h2 { font-size: 26px; margin-bottom: 8px; }
+.panel p { color: #3c4566; margin-bottom: 20px; }
+.panel fieldset { border: 0; padding: 0; margin-bottom: 20px; }
+.panel legend { font-weight: 700; margin-bottom: 6px; }
+.pick { display: flex; gap: 6px; flex-wrap: wrap; }
+.pick button { min-height: 44px; padding: 0 14px; background: #fff; border-radius: 8px; font-weight: 600; }
+.pick button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.phone { position: relative; width: 390px; height: min(812px, calc(100vh - 48px)); background: var(--page); border-radius: 34px; border: 9px solid var(--ink); overflow: hidden; display: flex; flex-direction: column; }
+.scroll { flex: 1; overflow-y: auto; scrollbar-width: none; }
+
+/* theme follows the member's status */
+.t-green { --tone: var(--green); --pale: var(--green-pale); }
+.t-orange { --tone: var(--orange); --pale: var(--orange-pale); }
+.t-red { --tone: var(--red); --pale: var(--red-pale); }
+
+.top { background: var(--tone); color: #fff; padding: 16px 18px 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.top h1 { font-size: 28px; }
+.top .id { font-size: 17px; }
+.help { display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 14px; border: 2px solid currentColor; border-radius: 24px; font-weight: 700; }
+.badge { display: inline-flex; align-items: center; gap: 7px; background: #fff; color: var(--tone); font-weight: 700; padding: 3px 12px 3px 7px; border-radius: 20px; margin-top: 8px; }
+
+.sec { background: #fff; padding: 18px; margin-bottom: 10px; }
+.sec h2 { font-size: 22px; margin-bottom: 4px; }
+.big { width: 100%; min-height: 62px; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--action); color: #fff; border-radius: 12px; font: 700 21px var(--head); padding: 6px 14px; }
+.big:active { background: #161e57; }
+.plain { width: 100%; min-height: 52px; color: var(--action); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+/* passbook */
+.book { width: 100%; border-collapse: collapse; }
+.book th { text-align: left; font-weight: 400; }
+.book td { text-align: right; font-weight: 700; white-space: nowrap; }
+.book th, .book td { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.book tr:last-child > * { border: 0; border-top: 2px solid var(--ink); padding-bottom: 0; font-weight: 700; }
+.book tr:last-child td { font: 700 36px/1 var(--head); }
+
+/* pairs: the main idea of the plan, as a picture */
+.pairs { display: grid; grid-template-columns: 48px repeat(var(--n), minmax(0, 1fr)); row-gap: 0; margin: 14px 0 12px; }
+.pairs > span { display: flex; align-items: center; justify-content: center; }
+.pairs .lab { justify-content: flex-start; font-weight: 700; }
+.pairs .who { padding: 6px 0; color: var(--green); }
+.pairs .who svg { width: 32px; height: 32px; }
+.pairs .m { background: var(--green-pale); margin: 0 3px; }
+.pairs .m.a { border-radius: 10px 10px 0 0; }
+.pairs .m.b { border-radius: 0 0 10px 10px; }
+.pairs .rs { background: var(--green-pale); margin: 0 3px; font-weight: 700; font-size: 15px; }
+.pairs .wait { border: 2px dashed #7c86a8; border-radius: 10px; margin: 0 3px; color: #7c86a8; }
+.note { display: flex; gap: 10px; align-items: flex-start; }
+.note svg { margin-top: 1px; }
+
+/* road to Green */
+.road { position: relative; height: 22px; background: #fff; border: 2px solid var(--tone); border-radius: 12px; margin: 14px 0 8px; overflow: hidden; }
+.road i { display: block; height: 100%; background: var(--tone); }
+.ends { display: flex; justify-content: space-between; font-weight: 600; gap: 12px; }
+.alert { background: var(--pale); }
+
+/* bottom menu */
+.menu { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid var(--line); }
+.menu button { min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; color: var(--soft); border-top: 4px solid transparent; }
+.menu button[aria-current=page] { color: var(--tone); border-color: var(--tone); font-weight: 700; }
+
+/* login */
+.login .top { background: var(--action); align-items: center; }
+.login { background: #fff; }
+.langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 16px 18px 4px; }
+.langs button { min-height: 50px; border: 2px solid var(--line); border-radius: 10px; font-weight: 600; }
+.langs button[aria-pressed=true] { border-color: var(--action); background: #e8ebfa; font-weight: 700; }
+form { padding: 18px; }
+form h2 { font-size: 27px; margin-bottom: 14px; }
+label { font-weight: 700; display: block; margin-bottom: 6px; }
+.box { display: flex; align-items: stretch; border: 2px solid #6d7698; border-radius: 12px; height: 62px; overflow: hidden; }
+.box:focus-within { border-color: var(--action); box-shadow: 0 0 0 3px var(--marigold); }
+.box input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0 14px; font-size: 23px; font-weight: 600; background: #fff; }
+.box b { display: flex; align-items: center; padding: 0 14px; background: var(--page); font-size: 23px; }
+.box button { padding: 0 16px; font-weight: 700; color: var(--action); }
+.hint { font-size: 16px; color: var(--soft); margin: 5px 0 16px; }
+.err { color: var(--red); font-weight: 700; margin: 5px 0 16px; }
+.bad { border-color: var(--red); }
+
+/* tree */
+.sides { display: grid; grid-template-columns: 1fr 1fr; text-align: center; background: #fff; }
+.sides div { padding: 10px 6px 12px; }
+.sides div + div { border-left: 2px solid var(--line); }
+.sides .num { font-size: 32px; font-weight: 700; display: block; }
+.sides button { width: 100%; min-height: 52px; margin-top: 8px; background: var(--marigold); border-radius: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tree { background: #fff; padding: 18px 4px 16px; margin-bottom: 10px; }
+.row { display: grid; justify-items: center; align-items: start; }
+.r1 { grid-template-columns: 1fr; } .r2 { grid-template-columns: 1fr 1fr; } .r3 { grid-template-columns: repeat(4, 1fr); }
+.wire { display: block; width: 100%; height: 26px; stroke: #7c86a8; stroke-width: 2.5; fill: none; }
+.wire path { vector-effect: non-scaling-stroke; }
+.person { width: 100%; min-height: 96px; padding: 2px 1px; text-align: center; border-radius: 10px; line-height: 1.2; }
+.person .face { width: 58px; height: 58px; margin: 0 auto 3px; border-radius: 50%; background: var(--tone); color: #fff; display: grid; place-items: center; }
+.person .face svg { width: 32px; height: 32px; }
+.person strong { display: block; font-size: 17px; }
+.person .st { display: block; color: var(--tone); font-weight: 700; font-size: 16px; }
+.person .more { display: inline-block; font-size: 15px; font-weight: 600; margin-top: 3px; padding: 0 7px; border-radius: 10px; background: var(--page); }
+.r1 .person { max-width: 200px; }
+.r1 .face { width: 70px; height: 70px; }
+.add .face { background: var(--marigold); color: var(--ink); border: 2px dashed var(--ink); }
+.add .st { color: var(--ink); }
+.shut .face { background: #fff; color: var(--soft); border: 2px dashed #7c86a8; }
+.shut .st { color: var(--soft); font-weight: 600; }
+.up { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px 14px; }
+.up button { min-height: 50px; border: 2px solid var(--action); color: var(--action); border-radius: 10px; font-weight: 700; }
+
+/* answer sheet and short message */
+.shade { position: absolute; inset: 0; background: rgba(15, 21, 48, .6); display: flex; align-items: flex-end; z-index: 5; }
+.sheet { width: 100%; background: #fff; border-radius: 22px 22px 0 0; padding: 22px 18px 18px; animation: rise .2s ease-out; }
+.sheet h1 { font-size: 26px; outline-offset: 6px; }
+.sheet p { margin: 6px 0 18px; }
+@keyframes rise { from { transform: translateY(40%); } }
+.toast { position: absolute; left: 14px; right: 14px; bottom: 84px; background: var(--ink); color: #fff; padding: 14px 16px; border-radius: 12px; font-weight: 600; z-index: 9; }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
+/* on a real phone: the page fills the screen */
+@media (max-width: 760px) {
+  .desk { display: flex; flex-direction: column; gap: 0; padding: 0; height: 100dvh; min-height: 0; align-items: stretch; justify-content: flex-start; }
+  .panel { width: 100%; padding: 6px 8px; display: flex; gap: 6px; justify-content: space-between; }
+  .panel h2, .panel p, .panel legend { display: none; }
+  .panel fieldset { margin: 0; }
+  .pick { gap: 3px; flex-wrap: nowrap; }
+  .pick button { font-size: 14px; padding: 0 8px; }
+  .phone { width: 100%; flex: 1; height: auto; min-height: 0; border: 0; border-radius: 0; }
+}
+</style>
+</head>
+<body>
+<div class="desk">
+  <aside class="panel" aria-label="Sample controls">
+    <h2>Sample pages</h2>
+    <p>Tap inside the phone like a real member. All names and amounts are made up.</p>
+    <fieldset><legend>Page</legend><div class="pick" id="pages"></div></fieldset>
+    <fieldset><legend>See it as a member who is</legend><div class="pick" id="types"></div></fieldset>
+  </aside>
+  <main class="phone" id="phone"></main>
+</div>
+<script>
+const I = {
+  home: '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',
+  tree: '<circle cx="12" cy="5" r="2.6"/><circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="18" r="2.6"/><path d="M12 8v4M5 15v-3h14v3"/>',
+  shop: '<path d="M5 8h14l1 12H4zM9 8V6a3 3 0 0 1 6 0v2"/>',
+  money: '<path d="M7 5h10M7 9h10M8 5h2a4.5 4.5 0 0 1 0 9H7l7 6"/>',
+  call: '<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+  green: '<circle cx="12" cy="12" r="9.500"/><path d="m7.500 12.500 3 3 6-7"/>',
+  orange: '<circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l4 2.500"/>',
+  red: '<circle cx="12" cy="12" r="9.500"/><path d="M12 7v6M12 16.700v.1"/>',
+  person: '<circle cx="12" cy="7.500" r="4"/><path d="M4 21c0-5 3.500-7.500 8-7.500s8 2.500 8 7.500"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const rs = n => '₹' + n.toLocaleString('en-IN');
+const word = { green: 'Green', orange: 'Orange', red: 'Red' };
+const GREEN_PRICE = 8990, PAIR = 1000, SPONSOR = 500;
+
+// Made-up team. Every number on the pages is counted from this list.
+const p = (name, type, L, R, mine) => ({ name, type, L, R, mine });
+const team = () => [
+  p('Meena', 'green',
+    p('Kavita', 'green', p('Imran', 'green')),
+    p('Anil', 'green', p('Pooja', 'orange'), p('Deepak', 'green')), true),
+  p('Suresh', 'green',
+    p('Farida', 'green', p('Joseph', 'green'), undefined, true),
+    p('Vikram', 'red'), true)
+];
+const all = n => n ? [n, ...all(n.L), ...all(n.R)] : [];
+const greens = n => all(n).filter(x => x.type === 'green').length;
+
+const S = { page: 'login', type: 'green', path: [], sheet: null, toast: '', err: {}, show: false, id: '1234567', pw: 'sample' };
+const root = () => { const [L, R] = S.type === 'red' ? [] : team(); return { name: 'Ravi', type: S.type, L, R }; };
+
+const help = `<button class="help" data-do="help">${icon('call')}Help</button>`;
+const menu = () => `<nav class="menu" aria-label="Main menu">${[['home', 'Home', 'home'], ['tree', 'My Tree', 'tree'], ['shop', 'Shop', 'shop'], ['earn', 'Earnings', 'money']]
+  .map(([k, t, ic]) => `<button data-go="${k}" ${S.page === k ? 'aria-current="page"' : ''}>${icon(ic)}${t}</button>`).join('')}</nav>`;
+
+function login() {
+  const e = S.err;
+  return `<div class="scroll login">
+    <header class="top"><h1>Almighty</h1>${help}</header>
+    <div class="langs" role="group" aria-label="Language">
+      <button aria-pressed="true">English</button>
+      <button aria-pressed="false" data-do="lang" lang="hi">हिन्दी</button>
+      <button aria-pressed="false" data-do="lang" lang="gu">ગુજરાતી</button></div>
+    <form id="f" novalidate>
+      <h2>Log in to your account</h2>
+      <label for="mid">Member ID</label>
+      <div class="box ${e.id ? 'bad' : ''}"><b>ALM</b><input id="mid" inputmode="numeric" maxlength="7" autocomplete="off" value="${S.id}" aria-describedby="h1"></div>
+      <p id="h1" class="${e.id ? 'err' : 'hint'}">${e.id || 'Type only the 7 numbers'}</p>
+      <label for="pw">Password</label>
+      <div class="box ${e.pw ? 'bad' : ''}"><input id="pw" type="${S.show ? 'text' : 'password'}" autocomplete="off" value="${S.pw}" aria-describedby="h2"><button type="button" data-do="show">${S.show ? 'Hide' : 'Show'}</button></div>
+      <p id="h2" class="${e.pw ? 'err' : 'hint'}">${e.pw || '&nbsp;'}</p>
+      <button class="big">Log in</button>
+      <button type="button" class="plain" data-do="forgot">I forgot my ID or password</button>
+    </form></div>`;
+}
+
+const topBar = me => `<header class="top"><div><h1>Hello, ${me.name}</h1><p class="id">ALM1234567</p>
+  <span class="badge">${icon(me.type)}${word[me.type]} member</span></div>${help}</header>`;
+
+function pairPicture(l, r, waiting) {
+  const n = Math.max(l, r), m = Math.min(l, r), cols = [...Array(n).keys()];
+  const line = (count, cls) => cols.map(i => `<span class="${i < count ? 'who' : ''} ${i < m ? 'm ' + cls : i < count ? 'wait' : ''}">${i < count ? icon('person') : ''}</span>`).join('');
+  const side = l > r ? 'left' : 'right';
+  return `<section class="sec"><h2>${m} pairs this week</h2>
+    <p>1 Green on the left + 1 Green on the right = ${rs(PAIR)}</p>
+    <div class="pairs" style="--n:${n}" role="img" aria-label="${l} on the left, ${r} on the right, ${m} pairs">
+      <span class="lab">Left</span>${line(l, 'a')}
+      <span></span>${cols.map(i => `<span class="${i < m ? 'rs' : ''}">${i < m ? rs(PAIR) : ''}</span>`).join('')}
+      <span class="lab">Right</span>${line(r, 'b')}</div>
+    ${l === r ? '' : `<p class="note">${icon('orange')}<span><b>${Math.abs(l - r)} people on your ${side} are saved.</b> They ${waiting ? 'can make pairs later' : 'will make pairs next week'} when your ${side === 'left' ? 'right' : 'left'} side grows.</span></p>`}</section>`;
+}
+
+function home() {
+  const me = root(), l = greens(me.L), r = greens(me.R), pairs = Math.min(l, r);
+  const brought = all(me).filter(x => x.mine && x.type === 'green').length;
+  const total = pairs * PAIR + brought * SPONSOR;
+  let mid;
+  if (me.type === 'green') mid = `<section class="sec"><h2>This month's earnings</h2>
+      <table class="book"><tr><th scope="row">${pairs} pairs</th><td>${rs(pairs * PAIR)}</td></tr>
+      <tr><th scope="row">${brought} people you brought</th><td>${rs(brought * SPONSOR)}</td></tr>
+      <tr><th scope="row">Total</th><td>${rs(total)}</td></tr></table></section>
+    <section class="sec"><button class="big" data-go="tree">${icon('plus')}Add a new member</button></section>
+    ${pairPicture(l, r)}`;
+  if (me.type === 'orange') { const paid = 6000;
+    mid = `<section class="sec alert"><h2>${rs(total)} is waiting for you</h2>
+      <p>Become Green in <b>10 days</b> to get it.</p>
+      <div class="road" role="img" aria-label="${rs(paid)} of ${rs(GREEN_PRICE)} done"><i style="width:${paid / GREEN_PRICE * 100}%"></i></div>
+      <p class="ends"><span>Done ${rs(paid)}</span><span>Green ${rs(GREEN_PRICE)}</span></p></section>
+    <section class="sec"><button class="big" data-go="shop">${icon('shop')}Buy for ${rs(GREEN_PRICE - paid)} more</button></section>
+    ${pairPicture(l, r, true)}`; }
+  if (me.type === 'red') mid = `<section class="sec alert"><h2>12 days left to pay</h2>
+      <p>Buy products to keep your place. If you do not pay in 12 days, your place can go to someone else.</p></section>
+    <section class="sec"><button class="big" data-go="shop">${icon('shop')}Buy products now</button></section>
+    <section class="sec"><h2>What you will become</h2>
+      <p class="note t-orange" style="padding:10px 0;border-bottom:1px solid var(--line)"><span style="color:var(--tone)">${icon('orange')}</span><span><b>Orange:</b> pay at least the smallest amount, but less than ${rs(GREEN_PRICE)}. You can add people and earn when your team buys products every month.</span></p>
+      <p class="note t-green" style="padding-top:10px"><span style="color:var(--tone)">${icon('green')}</span><span><b>Green:</b> pay ${rs(GREEN_PRICE)} or more. You can get every type of income.</span></p></section>`;
+  return `<div class="scroll">${topBar(me)}${mid}</div>${menu()}`;
+}
+
+// nearest empty place on one side, never below a Red member
+function nearest(start) {
+  const q = [start];
+  while (q.length) { const x = q.shift(), n = at(x); if (!n) return x; if (n.type !== 'red') q.push([...x, 'L'], [...x, 'R']); }
+}
+function at(path) { return path.reduce((n, s) => n[s], root()); }
+function node(n, path, depth) {
+  if (!n) return S.type === 'red'
+    ? `<div class="person shut"><span class="face">${icon('lock')}</span><span class="st">Empty</span></div>`
+    : `<button class="person add" data-add="${path.join('')}" aria-label="Add a person here"><span class="face">${icon('plus')}</span><strong>Add</strong><span class="st">Empty</span></button>`;
+  const below = all(n).length - 1;
+  return `<button class="person t-${n.type}" data-open="${path.join('')}" ${depth ? '' : 'disabled style="cursor:default"'}><span class="face">${icon(n.type)}</span>
+    <strong>${path.length ? n.name : 'You'}</strong><span class="st">${word[n.type]}</span>${depth === 2 && below ? `<span class="more">${below} below</span>` : ''}</button>`;
+}
+function tree() {
+  const top = at(S.path), mine = !S.path.length, P = S.path;
+  const kids = top.type === 'red' && !mine ? [] : ['L', 'R'];
+  const open = n => n && n.type !== 'red';   // no empty places are shown below a Red member
+  const grand = kids.flatMap(a => ['L', 'R'].map(b => open(top[a]) ? node(top[a][b], [...P, a, b], 2) : '<span></span>'));
+  const w1 = '<svg class="wire" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V13M100 26V13H300V26"/></svg>';
+  const w2 = `<svg class="wire" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="${kids.map((a, i) => open(top[a]) ? `M${100 + i * 200} 0V13M${50 + i * 200} 26V13H${150 + i * 200}V26` : '').join('')}"/></svg>`;
+  const who = mine ? 'Your' : top.name + "'s";
+  const l = all(top.L).length, r = all(top.R).length;
+  const addBtn = (s, t) => { const x = kids.length && S.type !== 'red' && nearest([...P, s]); return x ? `<button data-add="${x.join('')}">${icon('plus')}Add on ${t}</button>` : ''; };
+  return `<div class="scroll"><header class="top"><div><h1>${mine ? 'My Tree' : top.name + "'s team"}</h1><p class="id">${mine ? (S.type === 'red' ? 'Your team is empty' : 'Tap a person to see their team') : 'This person is in your team'}</p></div>${help}</header>
+    <div class="sides"><div>${who} left<span class="num">${l}</span>${l === 1 ? 'person' : 'people'}${addBtn('L', 'left')}</div><div>${who} right<span class="num">${r}</span>${r === 1 ? 'person' : 'people'}${addBtn('R', 'right')}</div></div>
+    <section class="tree" style="border-top:2px solid var(--line)">
+      ${mine ? '' : '<div class="up"><button data-do="up">Go up one step</button><button data-do="me">Back to me</button></div>'}
+      <div class="row r1">${node(top, P, 0)}</div>
+      ${kids.length ? `${w1}<div class="row r2">${kids.map(a => node(top[a], [...P, a], 1)).join('')}</div>` : '<p style="text-align:center;padding:12px">Nobody can be added here until this person pays.</p>'}
+      ${kids.some(a => open(top[a])) ? `${w2}<div class="row r3">${grand.join('')}</div>` : ''}</section>
+    ${S.type === 'red' ? `<section class="sec alert"><h2>You cannot add people yet</h2><p style="margin-bottom:14px">Become Orange or Green first.</p><button class="big" data-go="shop">${icon('shop')}Buy products now</button></section>`
+      : `<section class="sec"><p class="note">${icon('plus')}<span><b>Want a different place?</b> Open a person's team and tap a yellow circle.</span></p><p class="hint" style="margin:10px 0 0">Updated 1 minute ago</p></section>`}
+    </div>${menu()}`;
+}
+
+function sheet() {
+  const s = S.sheet; if (!s) return '';
+  let b;
+  if (s.add) { const under = s.add.length > 1 ? at(s.add.slice(0, -1)).name : 'you';
+    b = `<h1 tabindex="-1">Add a person on your ${s.add[0] === 'L' ? 'left' : 'right'} side</h1><p>The new person will be under <b>${under}</b>.</p>
+    <button class="big" data-do="later">Fill the form here</button><button class="plain" data-do="later">Send a link on WhatsApp instead</button>`; }
+  else b = `<h1 tabindex="-1">${s.title}</h1><p>${s.text}</p><button class="big" data-do="later">${icon('call')}Call us</button><button class="plain" data-do="later">Message on WhatsApp</button>`;
+  return `<div class="shade" data-do="close"><div class="sheet" role="dialog" aria-modal="true">${b}<button class="plain" data-do="close" style="color:var(--soft)">Close</button></div></div>`;
+}
+
+let timer;
+function say(t) { S.toast = t; clearTimeout(timer); timer = setTimeout(() => { S.toast = ''; document.querySelector('.toast')?.remove(); }, 3500); }
+function draw(keep) {
+  const ph = document.getElementById('phone'), y = keep ? ph.querySelector('.scroll')?.scrollTop : 0;
+  ph.className = 'phone t-' + S.type;
+  ph.innerHTML = { login, home, tree }[S.page]() + sheet() + (S.toast ? `<div class="toast" role="status">${S.toast}</div>` : '');
+  ph.querySelector('.scroll').scrollTop = y || 0;
+  if (S.sheet) ph.querySelector('.sheet h1').focus();
+  const btn = (id, list, cur, key) => document.getElementById(id).innerHTML = list.map(([k, t]) => `<button data-${key}="${k}" aria-pressed="${cur === k}">${t}</button>`).join('');
+  btn('pages', [['login', 'Login'], ['home', 'Home'], ['tree', 'My Tree']], S.page, 'go');
+  btn('types', [['green', 'Green'], ['orange', 'Orange'], ['red', 'Red']], S.type, 'type');
+}
+const keepTyped = () => { const a = document.getElementById('mid'); if (a) { S.id = a.value.replace(/\D/g, ''); S.pw = document.getElementById('pw').value.replace(/["<>&]/g, ''); } };
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-go],[data-type],[data-open],[data-add],[data-do]');
+  if (!b || (b.classList.contains('shade') && ev.target !== b)) return;
+  keepTyped();
+  const d = b.dataset; let keep = true;
+  if (d.go) { if (['login', 'home', 'tree'].includes(d.go)) { S.page = d.go; S.path = []; S.sheet = null; S.err = {}; keep = false; } else say('This page is not in the sample yet.'); }
+  if (d.type) { S.type = d.type; S.path = []; S.sheet = null; keep = false; if (S.page === 'login') S.page = 'home'; }
+  if (d.open !== undefined) { S.path = [...d.open]; keep = false; }
+  if (d.add) S.sheet = { add: [...d.add] };
+  if (d.do === 'help') S.sheet = { title: 'Need help?', text: 'Talk to our team. They will guide you.' };
+  if (d.do === 'forgot') S.sheet = { title: 'Get your ID or password', text: 'Call us. We will check who you are and give you a new password.' };
+  if (d.do === 'close') S.sheet = null;
+  if (d.do === 'later') { S.sheet = null; say('This step is not in the sample yet.'); }
+  if (d.do === 'lang') say('This language will be added later.');
+  if (d.do === 'show') S.show = !S.show;
+  if (d.do === 'up') S.path = S.path.slice(0, -1);
+  if (d.do === 'me') S.path = [];
+  draw(keep);
+});
+document.addEventListener('submit', ev => {
+  ev.preventDefault(); keepTyped(); S.err = {};
+  if (S.id.length !== 7) S.err.id = 'Member ID has 7 numbers. Please check it.';
+  if (!S.pw) S.err.pw = 'Type your password.';
+  if (!S.err.id && !S.err.pw) S.page = 'home';
+  draw();
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && S.sheet) { S.sheet = null; draw(true); } });
+draw();
+</script>
+</body>
+</html>

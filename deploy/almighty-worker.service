@@ -1,0 +1,26 @@
+# The background worker: team counts, income, payouts, messages. Only one works at a time.
+[Unit]
+Description=Almighty background worker
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=almighty
+WorkingDirectory=/srv/almighty/current
+EnvironmentFile=/srv/almighty/current/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node scripts/worker.ts
+Restart=always
+RestartSec=5
+# Visitors come first when the processor is busy.
+Nice=5
+# It finishes the work it is doing before it stops. A large payout takes some minutes.
+TimeoutStopSec=600
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/almighty
+
+[Install]
+WantedBy=multi-user.target

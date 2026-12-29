@@ -1,0 +1,25 @@
+# One process of the website. It uses one processor core, so start one fewer than the server has cores.
+# Three of them: sudo systemctl enable --now almighty-web@3001 almighty-web@3002 almighty-web@3003
+[Unit]
+Description=Almighty website on port %i
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=almighty
+WorkingDirectory=/srv/almighty/current
+EnvironmentFile=/srv/almighty/current/.env
+Environment=NODE_ENV=production
+# Only nginx on this computer can reach it.
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p %i
+Restart=always
+RestartSec=2
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/almighty
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=Almighty backup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=almighty
+WorkingDirectory=/srv/almighty/current
+EnvironmentFile=/srv/almighty/current/.env
+ExecStart=/usr/bin/node scripts/backup.ts
+# A second copy in another place, for example a file storage service. Set it up with "rclone config", then remove the #.
+# ExecStartPost=/usr/bin/rclone copy /mnt/backup away:almighty-backup
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,49 @@
+{
+  "name": "almighty-portal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "admin:create": "node --env-file=.env scripts/create-super-admin.ts",
+    "member:create-first": "node --env-file=.env scripts/create-first-member.ts",
+    "worker": "node --env-file=.env scripts/worker.ts",
+    "db:setup": "node db/setup.mjs",
+    "test:db": "node --env-file=.env db/tests/rules.mjs",
+    "test:load": "node --env-file=.env db/tests/load.mjs 1000000",
+    "test:speed": "node --env-file=.env db/tests/api-speed.mjs",
+    "test:api": "node --env-file=.env tests/run.mjs",
+    "test:api-speed": "node --env-file=.env tests/run.mjs --script tests/speed.ts",
+    "test:member-speed": "node --env-file=.env tests/run.mjs --keep --script tests/speed-members.ts",
+    "test:shop-speed": "node --env-file=.env tests/run.mjs --script tests/speed-shop.ts",
+    "test:order-speed": "node --env-file=.env tests/run.mjs --keep --script tests/speed-orders.ts",
+    "test:income-speed": "node --env-file=.env tests/run.mjs --keep --script tests/speed-income.ts",
+    "test:payout-speed": "node --env-file=.env tests/run.mjs --keep --script tests/speed-payouts.ts",
+    "test:report-speed": "node --env-file=.env tests/run.mjs --keep --script tests/speed-reports.ts",
+    "db:live": "node --env-file=.env --env-file-if-exists=.env.owner db/live.ts",
+    "backup": "node --env-file=.env scripts/backup.ts",
+    "restore": "node --env-file=.env --env-file-if-exists=.env.owner scripts/restore.ts",
+    "launch:check": "node --env-file=.env scripts/launch-check.ts",
+    "test:together": "node --env-file=.env tests/run.mjs --keep --web=2 --script tests/speed-together.ts",
+    "test:flows": "node --env-file=.env tests/run.mjs --script tests/flows.ts",
+    "test:launch": "node tests/launch.mjs",
+    "test:tree": "node --env-file=.env tests/run.mjs --script tests/tree-results.ts"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "5.9"
+  }
+}

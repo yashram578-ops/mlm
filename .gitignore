@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+storage/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+*.dump
+~$*
