@@ -25,7 +25,7 @@ const together = (b: { forMemberId?: number; items?: unknown }) => (b.forMemberI
 const ITEMS = { path: ['items'], message: 'Send the products only when buying for a new person.' };
 export const previewBody = z.strictObject(wanted).refine(together, ITEMS).refine(b => !(b.addressId && b.address), { path: ['address'], message: 'Choose one address.' });
 export const orderBody = z.strictObject({
-  ...wanted, requestId, priceType: z.enum(['MRP', 'DP']), payBy: z.enum(['razorpay', 'upi_qr']).default('razorpay'),
+  ...wanted, requestId, priceType: z.enum(['MRP', 'DP']), payBy: z.enum(['razorpay', 'upi_qr', 'bank']).default('razorpay'),
   /** The total the person saw. If it changed, nothing is ordered and the new total is shown. */
   totalPaise: number,
 }).refine(together, ITEMS).refine(b => Boolean(b.addressId) !== Boolean(b.address), { path: ['address'], message: 'Choose one address.' });
@@ -122,15 +122,15 @@ export async function preview(actor: Actor, language: string, w: Wanted) {
 
 // ----- Placing the order -----
 
-type Made = { id: number; orderNo: string; totalPaise: number; status: string; createdAt: Date };
-const MADE = 'id, order_no AS "orderNo", total_paise AS "totalPaise", status, created_at AS "createdAt"';
+type Made = { id: number; orderNo: string; totalPaise: number; status: string; createdAt: Date; payUntil: Date | null };
+const MADE = 'id, order_no AS "orderNo", total_paise AS "totalPaise", status, created_at AS "createdAt", pay_until AS "payUntil"';
 
 export async function placeOrder(actor: Actor, w: z.output<typeof orderBody>) {
   const settings = await savedSettings(pool);
   if (!settings.seller || !waysToPay(settings).includes(w.payBy)) throw new ApiError(503, 'PAYMENT_NOT_AVAILABLE', 'This way to pay is not available now.');
-  const { createdAt, ...order } = await sameRequest(pool, actor, w.requestId) ?? await makeOrder(actor, w);
+  const order = await sameRequest(pool, actor, w.requestId) ?? await makeOrder(actor, w);
   // Razorpay is asked after saving, so nothing in the database waits for it.
-  return { order: { id: order.id, orderNo: order.orderNo, totalPaise: order.totalPaise, status: order.status }, payment: order.status === 'pending' ? await startPayment({ ...order, createdAt }, w.payBy) : null };
+  return { order: { id: order.id, orderNo: order.orderNo, totalPaise: order.totalPaise, status: order.status }, payment: order.status === 'pending' ? await startPayment(order, w.payBy) : null };
 }
 
 async function sameRequest(db: Db, actor: Actor, request: string): Promise<Made | undefined> {

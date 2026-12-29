@@ -197,7 +197,20 @@ The percentage goes down at higher levels because those teams are much bigger.
 1. The system prepares the payout list.
 2. One admin checks it and a different admin approves it (suggested).
 3. The money goes straight to the member's bank account. There are no withdrawal requests.
-4. Deductions, such as TDS and the nano card, are shown on the statement.
+4. Deductions, such as TDS, the admin charge and the nano card, are shown on the statement.
+
+**Admin charge** (29 December 2026): a percentage that the company keeps from each payout. It is **0% until the super admin sets it** in Income Settings, and it starts from the date of those settings.
+
+| Example with TDS 2% and admin charge 5% | Amount |
+|---|---|
+| Income | ₹4,000 |
+| TDS | − ₹80 |
+| Admin charge, counted on the full income | − ₹200 |
+| **To the member's bank** | **₹3,720** |
+
+- Nothing is taken from money that waits for KYC. It is taken once, when the money is paid.
+- The nano card is taken only when more than ₹500 is left after TDS and the admin charge.
+- TDS and the admin charge together can never be more than 100%.
 
 **Before KYC is approved** (Decided): earnings are held safely and nothing is lost. After approval, the full held amount is added to the next weekly payout.
 

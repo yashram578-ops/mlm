@@ -26,6 +26,7 @@
     "backup": "node --env-file=.env scripts/backup.ts",
     "restore": "node --env-file=.env --env-file-if-exists=.env.owner scripts/restore.ts",
     "launch:check": "node --env-file=.env scripts/launch-check.ts",
+    "test:details-speed": "node --env-file=.env tests/run.mjs --keep --script tests/speed-details.ts",
     "test:together": "node --env-file=.env tests/run.mjs --keep --web=2 --script tests/speed-together.ts",
     "test:flows": "node --env-file=.env tests/run.mjs --script tests/flows.ts",
     "test:launch": "node tests/launch.mjs",

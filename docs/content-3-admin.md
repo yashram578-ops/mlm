@@ -78,10 +78,13 @@ Used at the first login, and later from "My password".
 |---|---|
 | Title | Dashboard |
 | Note | Counted at 4:15 PM |
-| **Work that is waiting** | KYC to check **12** · Payout lists to check **1** · Payout lists to approve **1** · Retail orders to send **8** · Member orders to send **34** · Returns to decide **2** · Money to give back **3** · Open tickets **5** · Nano cards to send **4** · Reviews to read **6** · Products with low stock **3** |
+| **Work that is waiting** | KYC to check **12** · Payout lists to check **1** · Payout lists to approve **1** · Bank payments to confirm: retail **2**, members **6** · Retail orders to send **8** · Member orders to send **34** · Returns to decide **2** · Money to give back **3** · Open tickets **5** · Nano cards to send **4** · Reviews to read **6** · Products with low stock **3** |
 | **Members** | Green 4,120 · Orange 1,830 · Red 312 · Blocked 95 · Total 6,357. Joined today 14 · Joined this month 286 |
 | **Sales** | Retail: today ₹42,300 (18 orders), this month ₹9,80,000 (412 orders) · Members: today ₹1,24,000 (31 orders), this month ₹28,40,000 (690 orders) |
 | **Latest payouts** | Week 4 to 10 January: Checked, ₹12,40,000 for 842 members · Month December: Completed. By type: sponsor, pair, repurchase, bonuses |
+| **Sales minus payouts** | This month: Sales ₹38,20,000 · Payouts ₹14,60,000 · **Left ₹23,60,000**. Growth: **▲ 12.4%** than on the same days of last month. A chart shows 12 months |
+| Note under it | This is not the profit. The cost of the products is not counted here. |
+| No sales last month | Growth is shown when last month has sales. |
 | Nothing waiting | No work is waiting. |
 
 ---
@@ -95,7 +98,7 @@ Two separate pages with the same form.
 | Part | Retail Orders | Member Orders |
 |---|---|---|
 | Search | Order number or mobile number | Order number, mobile number or member ID |
-| Filters | From · To · Status · Payment: Paid, Not paid | The same, and Kind: Joining, Repurchase |
+| Filters | From · To · Status · Payment: Paid, Not paid, Waiting for bank transfer | The same, and Kind: Joining, Repurchase |
 | Columns | Order · Date · Name · Mobile · City · Total · Paid · Status · Tracking | The same, and Member ID · Type · Price (MRP or DP) · Kind |
 
 ### A11 Retail order · A13 Member order
@@ -105,11 +108,15 @@ Two separate pages with the same form.
 | Title | Order M270110-482913 · **Confirmed** |
 | Buyer | Name, mobile, address. *Link:* Open customer / Open member |
 | Products | Product · Quantity · Price · Total. Delivery · **Total** |
-| Payment | Paid on 10 January, 3:42 PM · Razorpay number |
+| Payment | Paid on 10 January, 3:42 PM · Razorpay number. For a bank transfer: Bank reference · Confirmed by Meena Shah |
 | Only member orders | Price: DP · Kind: Repurchase · Counted in: January 2027 · Placed by: Ramesh Patel |
 | History | Status · Time · Who · Note |
 | Main button, by status | Start packing · Mark as shipped · Out for delivery · Mark as delivered |
 | Box "Mark as shipped" | *Fields:* Courier · Tracking number. *Button:* Mark as shipped. "The buyer gets a message." |
+| Button, not paid yet | Confirm a bank payment *(only with the permission "Confirm payment")* |
+| Box "Confirm a bank payment" | **Did you see ₹2,260 in the company's bank account?** Look in the bank first. Never confirm from a photo or a message. *Fields:* Amount in the bank · Reference number from the bank · Your password. *Button:* Yes, the money is there. *Link:* Not now |
+| After it | The order is confirmed. Suresh Kumar is Green now. |
+| Money came too late | The money is saved, but this order cannot be used any more. It is now in "Money to give back". |
 | Moving back | **Go back to Processing?** *Field:* Write why. *Button:* Go back |
 | Cancel (retail only) | **Cancel this order?** The money goes to the list "Money to give back". *Field:* Write why. *Button:* Cancel the order. *Link:* Keep the order |
 | Record a return (retail only) | *Fields:* Which products and how many · Why. *Button:* Record the return |
@@ -118,6 +125,10 @@ Two separate pages with the same form.
 | When | Words |
 |---|---|
 | Not paid | This order is not paid yet. It is confirmed automatically when the money arrives. |
+| Waiting for bank transfer | The buyer chose bank transfer. Pay before 12 January, 4:00 PM. Look for M270110-482913 in the bank. |
+| Wrong amount | The amount is not the total of this order. Please check the bank again. |
+| Number used before | This reference number is already used for another order. Please check the bank again. |
+| Paid already | This order is already paid. |
 | No tracking | Choose the courier and type the tracking number first. |
 | Already sent | The parcel is already sent. Record a return instead. |
 | Member order | A paid member order cannot be cancelled, because income may depend on it. |
@@ -129,8 +140,8 @@ Two separate pages with the same form.
 | Two tabs | **Returns** · **Money to give back** |
 | Returns, columns | Order · Name · Mobile · Why · Amount · Recorded by · Date · Status |
 | Decide on a return | *Tick:* Put these products back in stock. *Button:* Approve. *Button:* Reject *(asks: Write why)*. The customer gets a message, with the reason when it is rejected |
-| Money, columns | Order · Name · Mobile · Amount · Since · Why · Razorpay number |
-| Save a refund | **This page sends no money.** First give the money back in Razorpay. Then type the refund number here. *Field:* Refund number. *Button:* Save the refund |
+| Money, columns | Order · Name · Mobile · Amount · Since · Why · Payment number |
+| Save a refund | **This page sends no money.** First give the money back, in Razorpay or from the bank. Then type the refund number here. *Field:* Refund number. *Button:* Save the refund |
 
 ### A15 Invoices
 
@@ -162,9 +173,9 @@ Two separate pages with the same form.
 | Title | Week 4 to 10 January · **Prepared** |
 | Numbers | To pay **₹12,40,000** · Members **842** · Last week ₹11,85,000 for 810 members |
 | By type | Sponsor · Pair · Repurchase · Nano card bonus · Level bonus |
-| Taken off | TDS · Nano card |
+| Taken off | TDS · Admin charge · Nano card |
 | Look at these | Waiting for KYC (61) · Blocked (3) · Above the weekly limit (2) · Same PAN (14) |
-| Columns | Member ID · Name · PAN · Accounts on this PAN · Earned · Not paid (limit) · Held before · Nano card · TDS · **To pay** · Status |
+| Columns | Member ID · Name · PAN · Accounts on this PAN · Earned · Not paid (limit) · Held before · Nano card · TDS · Admin charge · **To pay** · Status |
 | Search | Member ID or mobile number |
 | Button | I checked this list |
 | Check box | **Did you look at the totals and the marked members?** After this, another admin must approve. *Button:* Yes, I checked it |
@@ -422,7 +433,7 @@ Two separate pages with the same form.
 | Monthly income | Orange monthly purchase ₹1,000 · **11 levels:** Name · Pairs from · Commission % · Monthly purchase · Level bonus |
 | Nano card | Greens on each side 10 · Card amount ₹500 · Nano members on each side for the bonus 10 · Bonus ₹10,000 |
 | Team rating | Good from ₹… · Excellent from ₹… |
-| Limits and tax | Accounts on one PAN 7 · Accounts on one mobile 7 · TDS % |
+| Limits and tax | Accounts on one PAN 7 · Accounts on one mobile 7 · TDS % · Admin charge %. Help: "The company keeps this part of every payout. 0 means nothing is kept." |
 | Performance bonus | This bonus cannot be set yet, because its conditions are not decided. |
 | Buttons | Save the draft · Activate |
 
@@ -436,12 +447,15 @@ Two separate pages with the same form.
 | Part | Words |
 |---|---|
 | Company on the invoice | Name · Address · State · GSTIN |
-| Ways to pay | Razorpay: on, off · UPI QR: on, off. "The secret keys are only in the server. They are never shown here." |
+| Ways to pay | Razorpay: on, off · UPI QR: on, off · Bank transfer: on, off, and keep the order for 2 days (1 to 7). "The secret keys are only in the server. They are never shown here." |
 | Razorpay mode | Off · Test · Live |
+| Company bank accounts | Bank · Account holder · Account number · IFSC · Type: Current, Savings, Other · Phone of the bank · Opening balance · Note · Buyers can see it · Used or not. *Button:* Add a bank account |
+| Note under it | An account is never deleted. Turn it off when it is not used any more. |
+| Same account again | This bank account is already in the list. |
 | Delivery charges | State, or all of India · Orders from ₹… · Charge ₹…. *Button:* Add a line |
 | Couriers | Name · Tracking link · Used or not. *Button:* Add a courier |
 | GST rates | Rate · Used or not |
-| Not ready | **Before the first order, fill:** Company name, address and GSTIN · Delivery charges. |
+| Not ready | **Before the first order, fill:** Company name, address and GSTIN · Delivery charges · A bank account that buyers can see *(when bank transfer is on)*. |
 
 ---
 
@@ -479,7 +493,9 @@ Two separate pages with the same form.
 
 | Part | Words |
 |---|---|
-| Fields | Logo · Phone · WhatsApp · Email · Address · Office hours · Facebook · Instagram · YouTube · X |
+| Fields | Logo · Slogan · Browser icon · Phone · WhatsApp · Email · Address · Office hours · Google map · Facebook · Instagram · YouTube · X |
+| Help | Browser icon: a small square picture. It is shown on the tab of the browser. Google map: open your place in Google Maps, tap Share, and copy the link. |
+| Wrong map link | Copy the link from Google Maps. |
 | Note | These are shown on the website and on the Help page of members. |
 
 ### A78 Newsletter readers
@@ -561,6 +577,7 @@ Two separate pages with the same form.
 |---|---|
 | **Sales** | Retail and member sales, by day or by month |
 | **Income** | What members earned, for every approved week and month |
+| **Income details** | Every income: which member, how much, when and why |
 | **Members** | All members, or the team of one member |
 | **Payments** | Money received, money given back, and money paid to members |
 | **GST** | Every product on every invoice, with its tax |
@@ -570,7 +587,7 @@ Two separate pages with the same form.
 
 | Part | Words |
 |---|---|
-| Fields | From · To, and for some reports: By day or month · Received, Given back, Paid to members · Type · Status · Team of (member ID) |
+| Fields | From · To, and for some reports: By day or month · Received, Given back, Paid to members · Kind of income · Member ID · Type · Status · Team of (member ID) |
 | Button | Show |
 | Second button | Download for Excel |
 | Totals | At the top of the table |
@@ -583,11 +600,12 @@ Two separate pages with the same form.
 | Report | Columns |
 |---|---|
 | Sales | Date · Retail orders · Retail sales · Retail delivery · Retail refunds · Joining orders · Joining sales · Repurchase orders · Repurchase sales · Member delivery · Total received |
-| Income | Week or month · From · To · Members · Sponsor · Pair · Repurchase · Nano bonus · Level bonus · Performance bonus · Total income · TDS · Nano card · To pay · Waiting for KYC · Above the weekly limit |
+| Income | Week or month · From · To · Members · Sponsor · Pair · Repurchase · Nano bonus · Level bonus · Performance bonus · Total income · TDS · Admin charge · Nano card · To pay · Waiting for KYC · Above the weekly limit |
+| Income details | Week or month · From · To · Member ID · Name · Income · Why · Amount · Approved. *Example of Why:* Suresh Kumar (ALM0000012) became Green |
 | Members | Member ID · Name · Type · Status · Mobile · Joined · Green since · Sponsor ID · Sponsor · Level · Pairs · Left team · Right team |
 | Payments | Time · Order or payout · Member ID · Name · Method · Reference · Amount |
 | GST | Invoice · Date · Order · Buyer · State code · Place of supply · Order cancelled · Product · HSN · Quantity · GST % · Before tax · CGST · SGST/UTGST · IGST · Total |
-| TDS | Member ID · Name · PAN · From · To · Approved · Income · TDS · Nano card · To the bank |
+| TDS | Member ID · Name · PAN · From · To · Approved · Income · TDS · Admin charge · Nano card · To the bank |
 
 ### A90 Activity log
 

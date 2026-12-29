@@ -90,7 +90,7 @@ Copy `.env.example` to `/srv/almighty/.env`, fill it in, and link it into the re
 | `FILES_DIR` | `/srv/almighty/files` |
 | `BACKUP_DIR` | `/mnt/backup`, on another disk |
 | `SITE_URL` | `https://your-website` |
-| `RAZORPAY_…` | The three live keys |
+| `RAZORPAY_…` | The three live keys. They can stay empty if the shop starts with bank transfer only: turn it on in "Payment and delivery" and add a bank account that buyers can see |
 | `UV_THREADPOOL_SIZE` | The number of processor cores |
 | `DATABASE_POOL` | `20` with 3 website processes. All processes and the worker together must stay below `max_connections` |
 
@@ -172,7 +172,7 @@ Turn on the second copy, in another place, in `almighty-backup.service`. A backu
 3. Run `sudo npm run restore -- /mnt/backup/database/almighty-….dump.locked`
 4. It must say "The money book balances", "DATA_KEY is right" and "The restore is complete".
 5. Only then change `DATABASE_URL` and `FILES_DIR` in `.env` to the new places. Give the folder to the website with `chown`, run `npm run db:live`, and restart the website and the worker.
-6. Payments that came after the backup are not in the copy. Compare the orders with the Razorpay dashboard before opening again.
+6. Payments that came after the backup are not in the copy. Compare the orders with the Razorpay dashboard and the bank statement before opening again.
 
 **How long it takes:** with 10 lakh members, 10 lakh orders and 10 lakh payouts, on one laptop, a backup took 27 seconds (184 MB) and a restore a little over 2 minutes. Photos were not part of this measurement. They need extra time, depending on how many there are.
 
@@ -214,6 +214,7 @@ On a trial copy with Razorpay **test** keys. Every line needs a yes from the cli
 | Super admin | Make an admin who can see only Retail Orders | Nothing else opens |
 | Staff | Add a product with 2 flavours and 2 sizes | The shop shows one card |
 | Customer | Register, buy, pay | Order and invoice are right |
+| Customer and accounts staff | Buy by bank transfer, then confirm it with the bank's reference number | The order is confirmed, and the activity log shows who did it |
 | Member | Add a new person on the left side | The person is in that place, as Red |
 | New person | Pay ₹8,990 | Becomes Green, and the sponsor sees ₹500 after the week is approved |
 | Member | Send KYC with photos from a phone | Staff see it and approve |

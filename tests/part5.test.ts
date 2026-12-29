@@ -144,8 +144,9 @@ test('everybody joins', async () => {
 });
 
 test('a week waits until it is over, and the next one until the last one is approved', async () => {
-  const at = await period('week', W(0)), first_ = await prepareIncome(midnight(W(1))); assert.ok(first_); assert.equal(await prepareIncome(midnight(W(1))), undefined);      // prepared, but not approved yet
-  await approve(first_.runId); assert.ok((await until(W(1))).some(r => r.from === W(0))); assert.ok((await q('select closed_at from periods where id = $1', [at]))[0].closed_at);
+  await until(W(0));                                                                     // whatever lies between the first day of the month and the first Monday
+  const at = await period('week', W(0)), first_ = await prepareIncome(midnight(W(1))); assert.ok(first_); assert.equal(first_.from, W(0)); assert.equal(await prepareIncome(midnight(W(1))), undefined);      // prepared, but not approved yet
+  await approve(first_.runId); await until(W(1)); assert.ok((await q('select closed_at from periods where id = $1', [at]))[0].closed_at);
   // Ten minutes after midnight, not before
   assert.equal(await prepareIncome(midnight(W(2), 5)), undefined);
   // Rejected: nothing is left behind, and the same amounts are prepared again

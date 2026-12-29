@@ -2,7 +2,7 @@
 
 **Database:** PostgreSQL
 **Status:** Draft, tested with sample data only. Running on the local PostgreSQL 18.7 as `almighty_dev`
-**Files:** `db/schema.sql` (all 70 tables and rules), `db/seed.sql` (starting data), `db/tests/` (the rule and speed tests)
+**Files:** `db/schema.sql` (all 71 tables and rules), `db/seed.sql` (starting data), `db/tests/` (the rule and speed tests)
 
 The other documents say what the rules are. This one explains where the data is kept and how the database protects it.
 
@@ -20,7 +20,7 @@ An admin tries to save an 8th account on the same PAN. Even if the screen has a 
 
 | Group | Tables | What they keep |
 |---|---|---|
-| **Settings** | plan_versions, plan_levels, company_settings | Income amounts, limits, 11 levels. Each version has a start date |
+| **Settings** | plan_versions, plan_levels, company_settings, company_bank_accounts | Income amounts, limits, 11 levels. Each version has a start date |
 | **Login and admins** | logins, admins, sessions, modules, roles, role_permissions, admin_permissions, audit_log, request_counts | Who can log in, what each admin can do, who changed what |
 | **People and tree** | customers, tree_places, members, addresses, kyc_requests, files | Retail customers, members, the left/right tree, KYC |
 | **Master lists** | states, pincodes, gst_rates, delivery_rates, couriers, number_series, message_templates | Fixed lists that other pages pick from |
@@ -41,7 +41,7 @@ A master table is a list that is filled once and then picked from, so nobody typ
 |---|---|---|
 | Income amounts and limits | plan_versions | Draft. Some client values are missing |
 | 11 levels and their % | plan_levels | Yes, except Crown Diamond % and monthly minimums |
-| Company details, payment settings | company_settings | No. Client gives the details |
+| Company details, payment settings, the company's bank accounts | company_settings, company_bank_accounts | No. Client gives the details |
 | Admin modules | modules | Yes, 17 |
 | Ready-made admin roles | roles, role_permissions | Yes, 4 suggested roles |
 | States | states | Yes, 36 with GST codes |

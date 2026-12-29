@@ -89,7 +89,7 @@ try {
   const before = await run(at('almighty_owner', owner, 'almighty_test'), picture);
   console.log(fine(node(['scripts/restore.ts', file], back)).trim().replace(/^/gm, '     '));
   const after = await run(back.RESTORE_DATABASE_URL, picture); delete before.company_settings; delete after.company_settings;      // only the note about the backup itself is different
-  assert.deepEqual(after, before); assert.equal(Object.keys(after).length, 69);
+  assert.deepEqual(after, before); assert.equal(Object.keys(after).length, 70);
   const all = dir => readdirSync(dir, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => [join(f.parentPath, f.name).slice(dir.length), readFileSync(join(f.parentPath, f.name)).toString('base64')]).sort((a, b) => a[0] < b[0] ? -1 : 1), copy = all(back.RESTORE_FILES_DIR);
   const known = new Set(await run(back.RESTORE_DATABASE_URL, async q => (await q('select storage_key k from files')).map(x => x.k))); assert.ok(copy.length > 5); assert.deepEqual(copy, all(files).filter(([n]) => known.has(n.slice(1).replaceAll('\\', '/').replace(/-small$/, ''))));
   say('restore: every value in every table and every photo is the same; a damaged file, a wrong key and a full database are refused');

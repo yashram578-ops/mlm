@@ -1,6 +1,6 @@
 # Almighty MLM Portal: API List
 
-Date: 28 December 2026 · Status: Draft. All 8 parts are coded and tested
+Date: 29 December 2026 · Status: Draft. All 8 parts are coded and tested
 
 Based on: [feature-list.md](feature-list.md), [screen-flows.md](screen-flows.md) and [database-design.md](database-design.md)
 
@@ -28,14 +28,14 @@ An API is that waiter. The page (frontend) asks, the API checks if it is allowed
 | 1 | Base: login, admins, settings | 21 |
 | 2 | Members and tree | 17 |
 | 3 | Products and store | 27 |
-| 4 | Orders and payment | 17 |
+| 4 | Orders and payment | 18 |
 | 5 | Income calculation | 2 |
 | 6 | KYC and payouts | 13 |
 | 7 | Content, support and reports | 17 |
 | 8 | Testing and launch | 1 |
-| | **Total** | **115** |
+| | **Total** | **116** |
 
-The first list had 160. We joined APIs that did nearly the same work, and **no feature was removed**. The client update of 25 December 2026 added 10 features with only **1 new API**; the others use APIs that were already there. The aim is one call for one screen. APIs stay separate only when the permission or the risk is different, such as checking and approving a payout.
+The first list had 160. We joined APIs that did nearly the same work, and **no feature was removed**. The client update of 25 December 2026 added 10 features with only **1 new API**; the others use APIs that were already there. The 6 items of the old admin panel (29 December 2026) also needed only **1 new API**: confirming a bank payment. The aim is one call for one screen. APIs stay separate only when the permission or the risk is different, such as checking and approving a payout.
 
 There are also **11 background jobs** that run by themselves (section 5). The numbers may change a little during coding.
 
@@ -82,9 +82,9 @@ In "Who can use it", `members:view` means an admin who has the **View** permissi
 | PATCH | `/api/admin/roles/:id` | Change a role | Super admin | A2.4 |
 | DELETE | `/api/admin/roles/:id` | Delete a role | Super admin | A2.4 |
 | GET | `/api/admin/plans` | All versions of the income settings | `settings:view` | A13.8 |
-| GET | `/api/admin/plans/:id` | One version with its 11 levels | `settings:view` | A13.1, A13.2, A13.3, A13.4, A13.5, A13.6, A13.7, A13.9, A13.10 |
+| GET | `/api/admin/plans/:id` | One version with its 11 levels | `settings:view` | A13.1, A13.2, A13.3, A13.4, A13.5, A13.6, A13.7, A13.9, A13.10, A13.11 |
 | POST | `/api/admin/plans` | Make a new draft from the current settings | `settings:create` | A13.8 |
-| PATCH | `/api/admin/plans/:id` | Change a draft | `settings:edit` | A13.1, A13.2, A13.3, A13.4, A13.5, A13.6, A13.7, A13.9, A13.10 |
+| PATCH | `/api/admin/plans/:id` | Change a draft | `settings:edit` | A13.1, A13.2, A13.3, A13.4, A13.5, A13.6, A13.7, A13.9, A13.10, A13.11 |
 | POST | `/api/admin/plans/:id/activate` | Make a draft active from its date | `settings:approve` | A13.8 |
 | GET | `/api/admin/audit-log` | Who changed what, and when | `audit:view` | A17.1, A17.2, A17.3 |
 
@@ -172,27 +172,28 @@ In "Who can use it", `members:view` means an admin who has the **View** permissi
 - A person can save 10 addresses. The pincode fills the city and state.
 - The shop menu is kept in memory for 1 minute. With several web servers, a change to a category or brand can take up to 1 minute to show everywhere.
 
-### Part 4. Orders and payment (17)
+### Part 4. Orders and payment (18)
 
 | Type | Address | What it does | Who can use it | Features |
 |---|---|---|---|---|
 | POST | `/api/checkout/preview` | Total, delivery charge, and MRP or DP choice for Orange. Also for a Red person I just added | Customer, Member | C4.2, B3.1, B3.2 |
-| POST | `/api/orders` | Place the order and start payment. Also for a Red person I just added | Customer, Member | C4.2, C5.1, C5.2, B3.1, B3.2 |
+| POST | `/api/orders` | Place the order and start payment: Razorpay, UPI QR or bank transfer. Also for a Red person I just added | Customer, Member | C4.2, C5.1, C5.2, C5.4, B3.1, B3.2 |
 | GET | `/api/orders` | My orders | Customer, Member | C6.2, B3.3 |
 | GET | `/api/orders/:id` | One order with payment and delivery status | Customer, Member | C5.3, C7.1, B3.3 |
-| POST | `/api/orders/:id/payment` | Try the payment again, or check if it arrived | Customer, Member | C5.1, C5.2 |
+| POST | `/api/orders/:id/payment` | Try the payment again, choose another way to pay, or check if it arrived | Customer, Member | C5.1, C5.2, C5.4 |
 | GET | `/api/orders/:id/invoice` | Invoice to print or download | Customer, Member, `invoices:view` | C7.3, B3.4, A11.1 |
 | POST | `/api/webhooks/razorpay` | Razorpay tells us the payment result | Razorpay | C5.3 |
 | GET | `/api/admin/orders/:kind` | Order list with filters. Kind is retail or member, and each kind has its own permission | `retail_orders:view` or `member_orders:view` | A4.1, A4.3, A6.1, A6.2, A6.4 |
 | GET | `/api/admin/orders/:kind/:id` | One order. A member order also shows the income period it counted in | `retail_orders:view` or `member_orders:view` | A4.1, A6.2, A6.3 |
 | PATCH | `/api/admin/orders/:kind/:id` | Change status, courier and tracking | `retail_orders:edit` or `member_orders:edit` | A4.2, A4.4, A6.4 |
+| POST | `/api/admin/orders/:kind/:id/payment` | Confirm a bank transfer: the staff member saw the money in the company's bank account. It asks for the own password, the amount and the bank's reference number | `retail_orders:confirm_payment` or `member_orders:confirm_payment` | A14.4 |
 | GET | `/api/admin/returns` | Two lists on one screen: returns, and all money that must be given back | `returns:view` | A10.1, A10.2 |
 | POST | `/api/admin/returns` | Record a return | `returns:create` | A10.1 |
 | PATCH | `/api/admin/returns/:id` | Approve or reject, and return items to stock. The customer gets a message | `returns:approve` | A10.1, A10.4 |
 | POST | `/api/admin/refunds/:kind/:id` | Save that the money was given back. Kind is return or payment | `returns:approve` | A10.2 |
 | GET | `/api/admin/invoices` | Invoice list | `invoices:view` | A11.1 |
-| GET | `/api/admin/shop-settings` | GST rates, delivery charges, couriers, Razorpay and UPI QR, without secret keys | `payment_settings:view` | A14.1, A14.2, A14.3 |
-| PUT | `/api/admin/shop-settings` | Change them | `payment_settings:edit` | A14.1, A14.2, A14.3 |
+| GET | `/api/admin/shop-settings` | GST rates, delivery charges, couriers, ways to pay and the company's bank accounts, without secret keys | `payment_settings:view` | A14.1, A14.2, A14.3, A14.5 |
+| PUT | `/api/admin/shop-settings` | Change them | `payment_settings:edit` | A14.1, A14.2, A14.3, A14.5 |
 
 **How part 4 works**
 
@@ -322,7 +323,7 @@ In "Who can use it", `members:view` means an admin who has the **View** permissi
 
 | Type | Address | What it does | Who can use it | Features |
 |---|---|---|---|---|
-| GET | `/api/store/content/:type` | `pages`, `news`, `blogs`, `newsletters`, `gallery`, `faqs` or `company` (contact, WhatsApp number, social links) | Everyone | C1.2, C1.3, C1.4, C1.5, B2.5, B11.1, B12.1 |
+| GET | `/api/store/content/:type` | `pages`, `news`, `blogs`, `newsletters`, `gallery`, `faqs` or `company` (slogan, logo, browser icon, contact, map, WhatsApp number, social links) | Everyone | C1.2, C1.3, C1.4, C1.5, B2.5, B11.1, B12.1 |
 | POST | `/api/store/newsletter` | Get the newsletter by email, or stop it with the link in the email | Everyone | C1.4 |
 | POST | `/api/store/reviews` | Review a product I bought | Customer, Member | C3.2 |
 | GET | `/api/member/tickets` | My tickets, and the topics to choose from | Member | A16.3, B12.2 |
@@ -330,8 +331,8 @@ In "Who can use it", `members:view` means an admin who has the **View** permissi
 | GET | `/api/member/tickets/:id` | One ticket with its messages | Member | B12.2 |
 | GET | `/api/notifications` | My messages in my language, together with the messages to all members | Logged in | B12.3 |
 | POST | `/api/notifications` | Mark as read | Logged in | B12.3 |
-| GET | `/api/admin/dashboard` | Members, sales, payouts and pending work | `dashboard:view` | A1.1, A1.2, A1.3, A1.4 |
-| GET | `/api/admin/reports/:name` | `sales`, `income`, `members`, `transactions`, `gst` or `tds`. With `?format=csv` it is a file for Excel | `reports:view` to look and `reports:export` to download (`invoices:view` and `invoices:export` for GST and TDS) | A11.2, A11.3, A12.1, A12.2, A12.3, A12.4, A12.5 |
+| GET | `/api/admin/dashboard` | Members, sales, payouts, pending work, and sales minus payouts for 12 months | `dashboard:view` | A1.1, A1.2, A1.3, A1.4, A1.5 |
+| GET | `/api/admin/reports/:name` | `sales`, `income`, `income-details`, `members`, `transactions`, `gst` or `tds`. With `?format=csv` it is a file for Excel | `reports:view` to look and `reports:export` to download (`invoices:view` and `invoices:export` for GST and TDS) | A11.2, A11.3, A12.1, A12.2, A12.3, A12.4, A12.5, A12.6 |
 | GET | `/api/admin/content/:type` | List of `pages`, `banners`, `news`, `blogs`, `newsletters`, `subscribers`, `gallery`, `announcements`, `faqs`, `topics`, `reviews`, `company`, `messages` or `sent-messages` | `cms:view` (`support:view` for topics, super admin for `announcements`) | A15.1, A15.2, A15.3, A15.4, A15.5, A15.6, A15.7, A15.8, A15.9, A15.10, A16.3, D2.1 |
 | POST | `/api/admin/content/:type` | Add one, or send a message to all members | `cms:create` (`support:edit` for topics, super admin for `announcements`) | A15.1, A15.2, A15.3, A15.4, A15.7, A15.8, A15.9, A15.10 |
 | PATCH | `/api/admin/content/:type/:id` | Change one, or show a review | `cms:edit` (`cms:approve` for reviews, `support:edit` for topics, super admin for `announcements`) | A15.1, A15.2, A15.3, A15.4, A15.5, A15.6, A16.3, D2.1 |
@@ -477,9 +478,9 @@ This covers all 50 screens in [screen-flows.md](screen-flows.md). Every screen a
 | A01 Login | `POST /api/auth/login` |
 | A02 Dashboard | `GET /api/admin/dashboard` |
 | A10 Retail Orders | `GET /api/admin/orders/retail` |
-| A11 Retail order details | `GET /api/admin/orders/retail/:id`, `PATCH /api/admin/orders/retail/:id`, `POST /api/admin/returns`, `GET /api/orders/:id/invoice` |
+| A11 Retail order details | `GET /api/admin/orders/retail/:id`, `PATCH /api/admin/orders/retail/:id`, `POST /api/admin/orders/retail/:id/payment`, `POST /api/admin/returns`, `GET /api/orders/:id/invoice` |
 | A12 Member Orders | `GET /api/admin/orders/member` |
-| A13 Member order details | `GET /api/admin/orders/member/:id`, `PATCH /api/admin/orders/member/:id` |
+| A13 Member order details | `GET /api/admin/orders/member/:id`, `PATCH /api/admin/orders/member/:id`, `POST /api/admin/orders/member/:id/payment` |
 | A20 Payout list | `GET /api/admin/payouts` |
 | A21 Check | `GET /api/admin/payouts/:id`, `POST /api/admin/payouts/:id/check` |
 | A22 Approve | `POST /api/admin/payouts/:id/approve` |

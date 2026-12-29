@@ -107,8 +107,9 @@ Member pays → Razorpay confirms → in ONE database step:
 
 - If any part fails, nothing is saved, and it is tried again.
 - Razorpay may send the same confirmation twice. Its number is saved once, so the second is ignored.
+- For a bank transfer, a person confirms the payment instead of Razorpay. The same one step runs. Razorpay is never asked about it.
 - If a confirmation never arrives, a job asks Razorpay about unpaid orders every few minutes.
-- Stock is reserved when payment starts and released after 30 minutes without payment.
+- Stock is reserved when payment starts and released after 30 minutes without payment, or after the days for a bank transfer.
 - The payment confirmation time, in Indian time, decides which week and month an order belongs to.
 
 ---
@@ -129,7 +130,7 @@ Member pays → Razorpay confirms → in ONE database step:
 | 1. Close the week | No new records can be added to that week. A late payment goes into the next week |
 | 2. Count | Left and right Greens for every account |
 | 3. Calculate | Carry forward, tail status, Orange time limit (30 days, then the matched pairs are flushed), ₹1,30,000 limit, sponsor income |
-| 4. Deduct | Nano card and TDS |
+| 4. Deduct | TDS, admin charge and nano card |
 | 5. Hold | Accounts without approved KYC, and blocked accounts |
 | 6. Compare | Totals are checked against the ledger. A difference stops the payout |
 | 7. Check and approve | Two different admins |

@@ -270,7 +270,9 @@ Pending → Confirmed → Processing → Shipped → Out for Delivery → Delive
 
 **Details**
 
-- An order becomes Confirmed only when payment is confirmed. Staff cannot do this by hand.
+- An order becomes Confirmed only when payment is confirmed. Razorpay and UPI QR do this by themselves.
+- For a bank transfer, staff with the permission "Confirm payment" look in the company's bank account, then type the amount, the bank's reference number and their own password. The amount must be the exact total, one reference number works for only one order, and it is written in the activity log.
+- An order that waits for a bank transfer is kept for 2 days (1 to 7, set by the super admin), not 30 minutes.
 - Shipped needs a courier name and tracking number. The buyer then gets a message.
 - Staff see only the lists they have access to.
 - A retail return is recorded on A11 when the customer calls. Member orders have no return button.
@@ -311,7 +313,7 @@ Members get a message and their statement is updated
 **What A21 shows**
 
 - Total to pay, number of members, and the difference from last week
-- Earned, limit applied, nano card, TDS and final amount for each account
+- Earned, limit applied, nano card, TDS, admin charge and final amount for each account
 - Separate lists: held for KYC, blocked members, and accounts that reached the ₹1,30,000 limit
 - Accounts that share one PAN, grouped together
 

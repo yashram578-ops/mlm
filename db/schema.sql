@@ -32,6 +32,8 @@ CREATE TABLE plan_versions (
   team_rating_rules           jsonb,
   performance_bonus_rules     jsonb,
   created_at                  timestamptz NOT NULL DEFAULT now(),
+  admin_charge_bp             int NOT NULL DEFAULT 0 CHECK (admin_charge_bp BETWEEN 0 AND 10000),   -- the company keeps this part of the income
+  CONSTRAINT plan_versions_deductions CHECK (coalesce(tds_bp, 0) + admin_charge_bp <= 10000),
   CHECK (status = 'draft' OR num_nulls(orange_min_paise, week_closes_on, red_valid_days,
                                        orange_upgrade_days, tds_bp) = 0),
   CHECK (orange_min_paise < green_joining_paise)
@@ -116,7 +118,7 @@ CREATE TABLE role_permissions (
   role_id      bigint NOT NULL REFERENCES roles ON DELETE CASCADE,
   module_code  text NOT NULL REFERENCES modules,
   action       text NOT NULL CHECK (action IN ('view','create','edit','delete','check','approve','export',
-                                                 'switch_login','reset_password','correct_profile')),
+                                                 'switch_login','reset_password','correct_profile','confirm_payment')),
   PRIMARY KEY (role_id, module_code, action)
 );
 
@@ -124,7 +126,7 @@ CREATE TABLE admin_permissions (
   admin_id     bigint NOT NULL REFERENCES admins,
   module_code  text NOT NULL REFERENCES modules,
   action       text NOT NULL CHECK (action IN ('view','create','edit','delete','check','approve','export',
-                                                 'switch_login','reset_password','correct_profile')),
+                                                 'switch_login','reset_password','correct_profile','confirm_payment')),
   granted_by   bigint NOT NULL REFERENCES admins,
   granted_at   timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (admin_id, module_code, action)
@@ -199,6 +201,22 @@ CREATE TABLE couriers (
   name          text NOT NULL UNIQUE,
   tracking_url  text,
   is_active     boolean NOT NULL DEFAULT true
+);
+
+CREATE TABLE company_bank_accounts (  -- the company's own accounts. They are turned off, never deleted
+  id               bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  bank_name        text NOT NULL,
+  holder           text NOT NULL,
+  account_no       text NOT NULL CHECK (account_no ~ '^[0-9]{6,18}$'),
+  ifsc             text NOT NULL CHECK (ifsc ~ '^[A-Z]{4}0[A-Z0-9]{6}$'),
+  account_type     text NOT NULL CHECK (account_type IN ('current','savings','other')),
+  phone            text,
+  opening_paise    bigint NOT NULL DEFAULT 0,
+  note             text,
+  show_to_buyers   boolean NOT NULL DEFAULT false,  -- buyers who pay by bank transfer see this account
+  is_active        boolean NOT NULL DEFAULT true,
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (ifsc, account_no)
 );
 
 CREATE TABLE number_series (  -- next invoice number for each financial year, without gaps
@@ -463,6 +481,7 @@ CREATE TABLE orders (
   tracking_no      text,
   created_at       timestamptz NOT NULL DEFAULT now(),
   paid_at          timestamptz,
+  pay_until        timestamptz,                    -- only when the buyer pays by bank transfer: the last moment to pay
   UNIQUE (id, kind),
   CHECK ((kind = 'retail') = (purpose = 'retail')),
   CHECK (kind <> 'retail' OR (customer_id IS NOT NULL AND member_id IS NULL AND price_type = 'MRP')),
@@ -512,7 +531,7 @@ CREATE INDEX order_status_history_order ON order_status_history (order_id);
 CREATE TABLE payments (
   id                   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   order_id             bigint NOT NULL REFERENCES orders,
-  provider_order_id    text NOT NULL,              -- order_... at Razorpay, or qr_... for a UPI QR
+  provider_order_id    text NOT NULL,              -- order_... at Razorpay, qr_... for a UPI QR, or bank_... for a bank transfer
   qr_image_url         text,
   provider_payment_id  text UNIQUE,
   method               text,
@@ -524,6 +543,8 @@ CREATE TABLE payments (
   refunded_by          bigint REFERENCES admins,
   refunded_at          timestamptz,
   created_at           timestamptz NOT NULL DEFAULT now(),
+  confirmed_by         bigint REFERENCES admins,   -- a bank transfer is confirmed by a person, and never a Razorpay payment
+  CONSTRAINT payments_confirmed_by CHECK ((confirmed_by IS NOT NULL) = (starts_with(provider_order_id, 'bank_') AND confirmed_at IS NOT NULL)),
   CHECK (status NOT IN ('confirmed','refund_due','refunded') OR (provider_payment_id IS NOT NULL AND confirmed_at IS NOT NULL)),
   CHECK ((status = 'refunded') = (num_nulls(refund_reference, refunded_by, refunded_at) = 0))
 );
@@ -774,7 +795,7 @@ CREATE TABLE incomes (
 );
 CREATE UNIQUE INDEX incomes_never_twice ON incomes (income_key) WHERE NOT is_void;
 CREATE INDEX incomes_member ON incomes (member_id, id DESC);
-CREATE INDEX incomes_run ON incomes (run_id);
+CREATE INDEX incomes_run ON incomes (run_id, id);
 
 -- One file for the bank. A payout can be in only one file at a time, so nobody is paid twice.
 CREATE TABLE bank_files (
@@ -796,7 +817,7 @@ CREATE TABLE payouts (
   held_before_paise   bigint NOT NULL DEFAULT 0 CHECK (held_before_paise >= 0),
   nano_fee_paise      bigint NOT NULL DEFAULT 0 CHECK (nano_fee_paise >= 0),
   tds_paise           bigint NOT NULL DEFAULT 0 CHECK (tds_paise >= 0),
-  net_paise           bigint GENERATED ALWAYS AS (earned_paise + held_before_paise - nano_fee_paise - tds_paise) STORED,
+  net_paise           bigint GENERATED ALWAYS AS (earned_paise + held_before_paise - nano_fee_paise - tds_paise - admin_charge_paise) STORED,
   status              text NOT NULL CHECK (status IN ('held','ready','sent','paid','failed','moved')),
   hold_reason         text CHECK (hold_reason IN ('kyc','blocked')),
   kyc_id              bigint REFERENCES kyc_requests,   -- bank details used
@@ -806,8 +827,9 @@ CREATE TABLE payouts (
   paid_at             timestamptz,
   lost_paise          bigint NOT NULL DEFAULT 0,   -- above the weekly limit, so it is not paid
   same_pan            int NOT NULL DEFAULT 1,      -- accounts with this PAN in the same run
+  admin_charge_paise  bigint NOT NULL DEFAULT 0 CHECK (admin_charge_paise >= 0),
   UNIQUE (run_id, member_id),
-  CHECK (nano_fee_paise + tds_paise <= earned_paise + held_before_paise),
+  CONSTRAINT payouts_check CHECK (nano_fee_paise + tds_paise + admin_charge_paise <= earned_paise + held_before_paise),
   CHECK (status <> 'held' OR hold_reason IS NOT NULL),
   CHECK (status NOT IN ('ready','sent','paid') OR kyc_id IS NOT NULL),  -- no payment without KYC
   CHECK (status NOT IN ('sent','paid') OR bank_file_id IS NOT NULL),
@@ -1064,8 +1086,8 @@ CREATE CONSTRAINT TRIGGER ledger_entries_balanced AFTER INSERT ON ledger_entries
 -- The amounts of a payout never change, and money goes out only after two admins approved the run.
 CREATE FUNCTION check_payout_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF (NEW.run_id, NEW.member_id, NEW.earned_paise, NEW.held_before_paise, NEW.nano_fee_paise, NEW.tds_paise)
-     IS DISTINCT FROM (OLD.run_id, OLD.member_id, OLD.earned_paise, OLD.held_before_paise, OLD.nano_fee_paise, OLD.tds_paise) THEN
+  IF (NEW.run_id, NEW.member_id, NEW.earned_paise, NEW.held_before_paise, NEW.nano_fee_paise, NEW.tds_paise, NEW.admin_charge_paise)
+     IS DISTINCT FROM (OLD.run_id, OLD.member_id, OLD.earned_paise, OLD.held_before_paise, OLD.nano_fee_paise, OLD.tds_paise, OLD.admin_charge_paise) THEN
     RAISE EXCEPTION 'the amounts of a payout cannot be changed';
   END IF;
   IF NEW.status IN ('sent','paid') AND NEW.status <> OLD.status

@@ -1,6 +1,6 @@
 # Almighty MLM Portal: Test Report, A to Z
 
-Date: 25 December 2026 · Status: All APIs tested. Pages are not made yet.
+Date: 29 December 2026 · Status: All APIs tested. Pages are not made yet.
 
 This report shows what we made, in which order, what we tested, what failed, how it was fixed, and how long it took. The test names, results and times in part 4, and the checks in part 5, come from a fresh run of today.
 
@@ -10,17 +10,45 @@ This report shows what we made, in which order, what we tested, what failed, how
 
 | What | Number |
 |---|---|
-| Features | 167 |
+| Features | 174 |
 | Main flows | 7 |
 | Screens planned | 50 |
-| Database tables | 70 |
-| APIs | 115 |
+| Database tables | 71 |
+| APIs | 116 |
 | Background jobs | 11 |
-| **API test cases** | **136: 136 pass, 0 fail** |
+| **API test cases** | **153: 153 pass, 0 fail** |
 | **Database checks** | **77: 77 pass, 0 fail** |
-| Time for all of them, with backup and restore | 73 seconds |
+| **Flows, from the first click to the end** | **115: 115 pass, 0 fail** |
+| Time for the API tests and database checks, with backup and restore | 94 seconds |
 
 One test case often checks many things. For example, test 8.10 sends strange details to almost every API.
+
+### Update of 29 December 2026: six items of the old admin panel
+
+Everything was run again. **153 of 153 API test cases, 115 of 115 flows (318 steps) and 77 of 77 database checks pass**, also with backup and restore. The large tree test has 9,63,792 right and 0 wrong. All 116 APIs were used in the flows.
+
+| New item | What was tried |
+|---|---|
+| Bank payment confirmed by hand | Two or three taps at the same moment count once. Refused: wrong password, no permission, wrong amount, a bank number that was used before. Also: money that comes too late, a blocked member, and a shop without Razorpay |
+| Company bank accounts | Wrong number or IFSC, the same account twice, turned off, shown to buyers or not |
+| Admin charge | 5% of ₹4,000 is ₹200. Nothing is taken from held money. Receipt, statement, reports and the money book agree |
+| Income details | Every income once, the same total as the income report, filters, and the file for Excel |
+| Net amount and growth | The same numbers as counted straight from the database |
+| Slogan, icon, map | Only real Google Maps links are accepted |
+
+| Speed with 2 lakh members and 17.6 lakh incomes | Time | Limit |
+|---|---|---|
+| Income details, first page with the total | 0.03 seconds | 1 second |
+| Income details of one member | 0.01 seconds | 1 second |
+| Dashboard, counted again | 0.46 seconds | 1 second |
+| File with 1.2 lakh lines | 1.4 seconds | 30 seconds |
+
+**Found and fixed on this day:**
+
+- One filter of the new report was slow (1.5 seconds). It now takes 0.05 seconds.
+- One older income test failed only because of the date of that day. The test was corrected. The income calculation itself was right.
+
+The change of the tables is in `db/changes/0002-old-admin-items.sql`. It was tried on the old tables: the result is the same as a new database.
 
 ### Update of 28 December 2026
 
@@ -57,14 +85,14 @@ Run it again with `npm run test:flows`. It takes about one minute and empties th
 | Step | What we did | Result |
 |---|---|---|
 | A | Read the client's PDF | We knew what the client wants |
-| B | Wrote the feature list | 167 features now |
+| B | Wrote the feature list | 174 features now |
 | C | Decided the income rules, with examples | Every example became a test |
 | D | Made the screen flows | 7 flows |
 | E | System design | How the parts work together |
-| F | Database design | 70 tables now, with 77 checks |
+| F | Database design | 71 tables now, with 77 checks |
 | G | Installed PostgreSQL | The database runs on this computer |
 | H | Tried the database with 10 lakh made-up members | One very slow request found and fixed, before coding |
-| I | Made the API list | From 160 down to 115, with no feature removed |
+| I | Made the API list | From 160 down to 116, with no feature removed |
 | J | Coded and tested the APIs in 8 parts | See the next table |
 | K | Added the client's changes of 25 December | Rules, tables, APIs and tests changed |
 | L | Security, many people, backup and restore | See parts 7 and 8 |
@@ -444,7 +472,7 @@ Joining is slow on purpose in one step: the safe locking of the one-time passwor
 
 | Test | Result |
 |---|---|
-| Who may use each API: guest, customer, member, admin with and without permission | Right for all 115 |
+| Who may use each API: guest, customer, member, admin with and without permission | Right for all 116 |
 | Dangerous actions with the website's database login | All 13 refused |
 | Known security problems in the packages we use | 0 |
 | Backup, then restore | Every value and every photo was the same |
@@ -462,6 +490,7 @@ The tree and the pair income were tested again on 26 December 2026, with 1,68,52
 | What | Why |
 |---|---|
 | Pages, on phone and computer | They are not made yet |
+| A real bank transfer | A person must look in the real bank |
 | Real Razorpay payments | We used a pretend Razorpay. The client's account is needed |
 | Real SMS and email | The client must choose the company |
 | The real server and its setup files | There is no server yet |
@@ -475,8 +504,9 @@ The tree and the pair income were tested again on 26 December 2026, with 1,68,52
 
 | What | Command | Time |
 |---|---|---|
-| Everything in parts 4, 5 and 8, except the backup of 10 lakh members and the check of the packages | `npm run test:launch` | about 75 seconds |
+| Everything in parts 4, 5 and 8, except the backup of 10 lakh members and the check of the packages | `npm run test:launch` | about 95 seconds |
 | Only the API tests | `npm run test:api` | about 1 minute |
+| All flows | `npm run test:flows` | about 1 minute |
 | The tree and pair income with 1.7 lakh people | `npm run test:tree` | about 4 minutes |
 
 `test:launch` makes its own temporary database and deletes it at the end. `test:api` empties the test database `almighty_test` first, so the 10 lakh sample members must be loaded again after it. Never run them on the real server.

@@ -12,7 +12,9 @@ Date: 25 December 2026 · Status: Draft, awaiting client approval
 
 **Decided:** no data is migrated from the old system. Old members and old income stay there, and the new system starts empty (confirmed on 29 December 2026). The database is PostgreSQL (the PDF says MySQL).
 
-**Decided on 29 December 2026:** Razorpay is not connected for now. We build and test with the pretend payment company. While the Razorpay keys are missing, nobody can pay, also not by UPI QR, because the QR code comes from Razorpay. It must be connected before launch.
+**Decided on 29 December 2026:** Razorpay is not connected for now. We build and test with the pretend payment company. While the Razorpay keys are missing, nobody can pay online, also not by UPI QR, because the QR code comes from Razorpay. Until then the company can sell by bank transfer (A14.4).
+
+**Added on 29 December 2026:** seven features that the old admin panel had and the PDF did not mention: A1.5, A12.6, A13.11, A14.4, A14.5, A15.11 and C5.4. The table "Old admin panel: what is not added" near the end shows the rest.
 
 **Member types (decided):** there are only three. The old system's "Generation" type is not used.
 
@@ -54,7 +56,8 @@ Full rules with worked examples: [income-rules.md](income-rules.md)
 | A1.1 | Total members: Green, Orange, Red, Blocked | PDF |
 | A1.2 | Retail and member sales shown separately | Requested |
 | A1.3 | This week's and this month's payout, by income type | PDF |
-| A1.4 | Pending work: KYC, payout approvals, returns, tickets | Suggested |
+| A1.4 | Pending work: KYC, payout approvals, returns, tickets, bank payments to confirm | Suggested |
+| A1.5 | Net amount (sales minus payouts) for 12 months, and growth against the same days of last month. This is not the profit, because product cost is not saved | Old system |
 
 ### A2. Admins and Roles
 | ID | Feature | Source |
@@ -154,6 +157,7 @@ Full rules with worked examples: [income-rules.md](income-rules.md)
 | A12.3 | Member and downline report | Old system |
 | A12.4 | Transaction report | Old system |
 | A12.5 | Excel/CSV export | PDF |
+| A12.6 | Income details: every income entry with member, amount, date and reason | Old system |
 
 ### A13. Master Settings
 | ID | Feature | Source |
@@ -166,6 +170,7 @@ Full rules with worked examples: [income-rules.md](income-rules.md)
 | A13.6 | Number of days a Red member stays valid | PDF |
 | A13.9 | Number of days an Orange member has to become Green and keep earlier pairs: 30 | Requested, Client update |
 | A13.10 | Maximum accounts per PAN (7) and per mobile number (7) | Requested |
+| A13.11 | Admin charge: a percentage kept from every payout. It is 0% until the super admin sets it | Old system |
 | A13.7 | Team rating bands: Poor, Good, Excellent | PDF |
 | A13.8 | Changes take effect from a set date and never alter past income | Suggested |
 
@@ -175,6 +180,8 @@ Full rules with worked examples: [income-rules.md](income-rules.md)
 | A14.1 | Razorpay settings | PDF |
 | A14.2 | UPI QR settings | PDF |
 | A14.3 | Taxes and delivery charges | Old system |
+| A14.4 | Staff confirm a bank payment by hand, with the bank's reference number. The order is paid and the member becomes Orange or Green. It has its own permission and is always in the activity log | Old system |
+| A14.5 | List of the company's bank accounts: bank, holder, number, IFSC, opening balance, on or off | Old system |
 
 ### A15. Website CMS
 | ID | Feature | Source |
@@ -185,6 +192,7 @@ Full rules with worked examples: [income-rules.md](income-rules.md)
 | A15.4 | FAQs | Old system |
 | A15.5 | Approve product reviews | Old system |
 | A15.6 | Company details: logo, address, contact, social links | Old system |
+| A15.11 | Slogan, browser icon and Google map | Old system |
 | A15.7 | Blog: write, publish and remove articles | Client update |
 | A15.8 | Newsletter: write and publish, send by email, and see the list of readers | Client update |
 | A15.9 | Photo and video gallery | Client update |
@@ -344,6 +352,7 @@ Five bottom buttons: **Home · Shop · My Team · My Earnings · My Account**
 | C5.1 | Razorpay: UPI, card, net banking | PDF |
 | C5.2 | Direct UPI QR | PDF |
 | C5.3 | Order is confirmed only after payment is confirmed | PDF |
+| C5.4 | Bank transfer: the buyer sees the company's account, the amount and the order number to write. The products are kept for 1 to 7 days (set by the super admin) | Old system |
 
 ### C6. Customer Account
 | ID | Feature | Source |
@@ -396,6 +405,14 @@ These are out of the current scope and can be added later. Their IDs are not reu
 - Returns on member orders, and A10.3: taking back income already paid on a returned order. Retail orders earn no member income, so retail returns do not need it.
 - OTP and login codes, for both members and admins. The PDF asks for two-factor login, so the client should approve this change. The system is designed so it can be turned on later.
 - Pending: Pot Income and Team Performance Bonus (old system incomes, not in the PDF). Rules are needed before they can be built.
+
+### Old admin panel: what is not added
+
+| Old item | Why |
+|---|---|
+| Pot Income, Team Performance Bonus, Performance Bonus | Waiting for the client's rules |
+| Chat, Cheque page | We must look at the old pages first |
+| Withdrawal types | Not needed. The company pays members directly to the bank |
 
 ---
 

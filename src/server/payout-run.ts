@@ -7,14 +7,14 @@ import { one, pool, rows, transactionAgain, type Db } from './db.ts';
 type Move = { key: string; text: string; from: string; entries: string };
 /** "from" gives one row (x) for each payout, "entries" are pairs of account and amount for that row. */
 export const book = (db: Db, m: Move, values: unknown[]) => db.query(`
-  WITH company AS MATERIALIZED (SELECT max(id) FILTER (WHERE code = 'bank') AS bank, max(id) FILTER (WHERE code = 'commission_expense') AS expense, max(id) FILTER (WHERE code = 'tds_payable') AS tds, max(id) FILTER (WHERE code = 'nano_card_fees') AS nano
+  WITH company AS MATERIALIZED (SELECT max(id) FILTER (WHERE code = 'bank') AS bank, max(id) FILTER (WHERE code = 'commission_expense') AS expense, max(id) FILTER (WHERE code = 'tds_payable') AS tds, max(id) FILTER (WHERE code = 'nano_card_fees') AS nano, max(id) FILTER (WHERE code = 'admin_charges') AS charge
       FROM ledger_accounts WHERE code IS NOT NULL),
-    x AS MATERIALIZED (SELECT p.id, p.run_id, p.earned_paise, p.nano_fee_paise, p.tds_paise, p.net_paise, a.id AS account, ${m.key} AS key FROM ${m.from} JOIN ledger_accounts a ON a.member_id = p.member_id),
+    x AS MATERIALIZED (SELECT p.id, p.run_id, p.earned_paise, p.nano_fee_paise, p.tds_paise, p.admin_charge_paise, p.net_paise, a.id AS account, ${m.key} AS key FROM ${m.from} JOIN ledger_accounts a ON a.member_id = p.member_id),
     j AS (INSERT INTO ledger_journals (journal_key, description, run_id) SELECT key, '${m.text}', run_id FROM x ORDER BY id ON CONFLICT (journal_key) DO NOTHING RETURNING id, journal_key)
   INSERT INTO ledger_entries (journal_id, account_id, amount_paise) SELECT j.id, e.account, e.paise FROM j JOIN x ON x.key = j.journal_key CROSS JOIN company c CROSS JOIN LATERAL (VALUES ${m.entries}) e (account, paise) WHERE e.paise <> 0`, values);
 
 /** One row for each member with money in this run. Weekly lists also bring the money that waited for KYC. */
-export async function makePayouts(db: Db, runId: number, kind: 'week' | 'month', plan: { tdsBp: unknown; nanoCardFeePaise: unknown }): Promise<void> {
+export async function makePayouts(db: Db, runId: number, kind: 'week' | 'month', plan: { tdsBp: unknown; adminChargeBp: number; nanoCardFeePaise: unknown }): Promise<void> {
   if (typeof plan.tdsBp !== 'number') throw new Error('Payouts cannot be made: the TDS rate is missing');
   // Lakhs of new rows: PostgreSQL must count them first, or it chooses a very slow way to read them.
   await db.query('ANALYZE incomes, weekly_results');
@@ -25,15 +25,15 @@ export async function makePayouts(db: Db, runId: number, kind: 'week' | 'month',
       x AS (SELECT m.id, m.pan_hash, coalesce(e.paise, 0) AS earned, coalesce(h.paise, 0) AS waited, coalesce(e.paise, 0) + coalesce(h.paise, 0) AS total, k.id AS kyc,
           CASE WHEN m.status = 'blocked' THEN 'blocked' WHEN k.id IS NULL THEN 'kyc' END AS hold, m.nano_achieved_at IS NOT NULL AND m.nano_fee_taken_at IS NULL AS owes_card
         FROM earned e FULL JOIN waited h USING (member_id) JOIN members m ON m.id = member_id LEFT JOIN kyc_requests k ON k.member_id = m.id AND k.status = 'approved'),
-      y AS (SELECT *, CASE WHEN hold IS NULL THEN total * $3 / 10000 ELSE 0 END AS tds FROM x)
-    INSERT INTO payouts (run_id, member_id, earned_paise, held_before_paise, tds_paise, nano_fee_paise, status, hold_reason, kyc_id, lost_paise, same_pan)
-    SELECT $1::bigint, y.id, earned, waited, tds, CASE WHEN hold IS NULL AND owes_card AND total - tds > $4 THEN $4 ELSE 0 END, CASE WHEN hold IS NULL THEN 'ready' ELSE 'held' END, hold, kyc,
+      y AS (SELECT *, CASE WHEN hold IS NULL THEN total * $3 / 10000 ELSE 0 END AS tds, CASE WHEN hold IS NULL THEN total * $5 / 10000 ELSE 0 END AS charge FROM x)
+    INSERT INTO payouts (run_id, member_id, earned_paise, held_before_paise, tds_paise, admin_charge_paise, nano_fee_paise, status, hold_reason, kyc_id, lost_paise, same_pan)
+    SELECT $1::bigint, y.id, earned, waited, tds, charge, CASE WHEN hold IS NULL AND owes_card AND total - tds - charge > $4 THEN $4 ELSE 0 END, CASE WHEN hold IS NULL THEN 'ready' ELSE 'held' END, hold, kyc,
       coalesce(w.lost_paise, 0), count(*) OVER (PARTITION BY pan_hash)
-    FROM y LEFT JOIN weekly_results w ON w.run_id = $1 AND w.member_id = y.id ORDER BY min(y.id) OVER (PARTITION BY pan_hash), y.id`, [runId, kind === 'week', plan.tdsBp, plan.nanoCardFeePaise]);
+    FROM y LEFT JOIN weekly_results w ON w.run_id = $1 AND w.member_id = y.id ORDER BY min(y.id) OVER (PARTITION BY pan_hash), y.id`, [runId, kind === 'week', plan.tdsBp, plan.nanoCardFeePaise, plan.adminChargeBp]);
 
   await db.query('ANALYZE payouts');
   const s = (await one<Record<string, number>>(db, `SELECT count(*)::int AS members, coalesce(sum(earned_paise), 0)::bigint AS "earnedPaise", coalesce(sum(held_before_paise), 0)::bigint AS "heldBeforePaise", coalesce(sum(nano_fee_paise), 0)::bigint AS "nanoFeePaise",
-      coalesce(sum(tds_paise), 0)::bigint AS "tdsPaise", coalesce(sum(net_paise) FILTER (WHERE status = 'ready'), 0)::bigint AS "toPayPaise", count(*) FILTER (WHERE status = 'ready')::int AS "toPay",
+      coalesce(sum(tds_paise), 0)::bigint AS "tdsPaise", coalesce(sum(admin_charge_paise), 0)::bigint AS "adminChargePaise", coalesce(sum(net_paise) FILTER (WHERE status = 'ready'), 0)::bigint AS "toPayPaise", count(*) FILTER (WHERE status = 'ready')::int AS "toPay",
       count(*) FILTER (WHERE hold_reason = 'kyc')::int AS "waitForKyc", coalesce(sum(net_paise) FILTER (WHERE hold_reason = 'kyc'), 0)::bigint AS "waitForKycPaise", count(*) FILTER (WHERE hold_reason = 'blocked')::int AS blocked,
       coalesce(sum(net_paise) FILTER (WHERE hold_reason = 'blocked'), 0)::bigint AS "blockedPaise", count(*) FILTER (WHERE lost_paise > 0)::int AS "overLimit", coalesce(sum(lost_paise), 0)::bigint AS "lostPaise", count(*) FILTER (WHERE same_pan > 1)::int AS "samePan"
     FROM payouts WHERE run_id = $1`, [runId]))!;
@@ -58,7 +58,7 @@ export async function savePayouts(runId: number): Promise<void> {
       await db.query('SET LOCAL statement_timeout = 60000');
       await db.query('INSERT INTO ledger_accounts (member_id) SELECT unnest($1::bigint[]) ORDER BY 1 ON CONFLICT (member_id) DO NOTHING', [part.map(p => p.member)]);
       await book(db, { key: `'payout:' || p.id`, text: 'Income after deductions', from: '(SELECT * FROM payouts WHERE id = ANY($1)) p',
-        entries: '(c.expense, -x.earned_paise), (x.account, x.earned_paise - x.tds_paise - x.nano_fee_paise), (c.tds, x.tds_paise), (c.nano, x.nano_fee_paise)' }, [ids]);
+        entries: '(c.expense, -x.earned_paise), (x.account, x.earned_paise - x.tds_paise - x.nano_fee_paise - x.admin_charge_paise), (c.tds, x.tds_paise), (c.nano, x.nano_fee_paise), (c.charge, x.admin_charge_paise)' }, [ids]);
       if (cards.length) await db.query('UPDATE members SET nano_fee_taken_at = now() WHERE id = ANY($1) AND nano_fee_taken_at IS NULL', [cards]);
       // The money that waited is now part of this payout.
       if (waited.length) await db.query(`UPDATE payouts SET status = 'moved' WHERE member_id = ANY($1) AND status = 'held' AND run_id <> $2 AND run_id IN (SELECT id FROM payout_runs WHERE applied_at IS NOT NULL)`, [waited, runId]);

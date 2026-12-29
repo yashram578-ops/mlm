@@ -21,7 +21,8 @@ try {
   say(outside(e.FILES_DIR) && await writable(e.FILES_DIR), 'Folder for photos', 'FILES_DIR must be outside the website folder, and the website must be able to write there');
   say(outside(e.BACKUP_DIR) && await writable(e.BACKUP_DIR) && resolve(e.BACKUP_DIR!) !== resolve(e.FILES_DIR ?? ''), 'Folder for backups', 'BACKUP_DIR must be another folder, best on another disk');
   say(Number(e.UV_THREADPOOL_SIZE) >= Math.min(4, availableParallelism()), 'Password checks together', `set UV_THREADPOOL_SIZE=${availableParallelism()} in the service file`, 'look');
-  say(!e.RAZORPAY_API, 'The real Razorpay is used', 'remove RAZORPAY_API, it is only for tests'); say(paymentMode() === 'live', 'Razorpay', paymentMode() === 'test' ? 'these are test keys, so no real money comes in' : 'put the keys in the server settings');
+  say(!e.RAZORPAY_API, 'The real Razorpay is used', 'remove RAZORPAY_API, it is only for tests'); const byBank = await yes(`EXISTS (SELECT 1 FROM company_settings WHERE key = 'shop' AND value->'payment'->>'bankTransfer' = 'true') AND EXISTS (SELECT 1 FROM company_bank_accounts WHERE is_active AND show_to_buyers)`);
+  say(paymentMode() === 'live', 'Razorpay', paymentMode() === 'test' ? 'these are test keys, so no real money comes in' : byBank ? 'not connected. Buyers can only pay by bank transfer, and staff confirm every payment' : 'put the keys in the server settings, or turn on bank transfer', paymentMode() === 'off' && byBank ? 'look' : 'must');
 
   part('Database');
   say(!e.OWNER_DATABASE_URL && !e.RESTORE_DATABASE_URL, 'The owner login of the database is kept away from the website', 'move OWNER_DATABASE_URL and RESTORE_DATABASE_URL from .env to .env.owner');

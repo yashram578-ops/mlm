@@ -291,8 +291,15 @@ The same as M07.
 | Title | Pay ₹2,260 |
 | Choice 1 | **UPI, card or net banking** |
 | Choice 2 | **Scan a QR code** |
+| Choice 3 | **Bank transfer.** Your order is confirmed after we see the money in our bank |
 | Time | Please pay before 4:30 PM. After that the order is cancelled. |
 | QR page | Scan this code with any UPI app. *Button:* I have paid |
+| Bank page, title | Send ₹2,260 to this account |
+| Bank page, facts | Bank · Account holder · Account number · IFSC · Type. *Button beside each:* Copy |
+| Bank page, important | **Write this in the transfer:** M270110-482913. *Button:* Copy |
+| Bank page, help | Send the exact amount in one transfer before 12 January, 4:00 PM. We keep your products until then. You will get a message when we see the money. |
+| Bank page, warning | If you place a new order before this one is confirmed, this order is closed. |
+| Bank page, buttons | See my order · Pay in another way |
 | Checking | **We are checking your payment.** Please do not pay again. We will send you a message. |
 | Failed | **The payment did not work.** Your cart is saved. *Button:* Try again |
 | Too late | The time to pay for this order is over. Please order again. If you have already paid, the money is safe and we are checking it. |
@@ -342,6 +349,7 @@ The same as M07.
 | Address | Sent to … |
 | Button | See the invoice |
 | Not paid yet | Please pay before 4:30 PM. *Button:* Pay now |
+| Waiting for a bank transfer | **We are waiting for your bank transfer.** Please pay before 12 January, 4:00 PM. *Button:* Show the bank account. *Link:* Pay in another way |
 | Delivered | **How was it?** Tap the stars. *Field:* Tell others about it (if you want). *Button:* Send review |
 | Review sent | Thank you. We read every review before we show it. |
 
@@ -483,7 +491,7 @@ The same as M07.
 | Title | Statement for January 2027 |
 | Top | Company name and address · Name · Member ID · PAN (last 4) |
 | Table 1 | Week or month · Income · Number · Amount (₹) · Total |
-| Table 2 | Week or month · Earned · Held before · TDS · Nano card · You get · Status · Bank reference |
+| Table 2 | Week or month · Earned · Held before · TDS · Admin charge *(only when it was taken)* · Nano card · You get · Status · Bank reference |
 | Not finished | This month is not finished. More income can still be added. |
 | End | This paper was made by a computer and needs no signature. |
 | Button | Print or save as PDF |
@@ -495,7 +503,7 @@ The same as M07.
 | Title | Payout receipt |
 | Facts | Receipt number PAY-0000123 · Date · For 4 to 10 January · Status |
 | Table | Income · Details (the reason) · Amount (₹) |
-| Sums | Earned · + Held before, paid now · − TDS · − Nano card · **You get** |
+| Sums | Earned · + Held before, paid now · − TDS · − Admin charge *(only when it was taken)* · − Nano card · **You get** |
 | Bank | State Bank of India, ending in 4321 · Paid on · Bank reference |
 | Button | Print or save as PDF |
 

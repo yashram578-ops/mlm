@@ -22,7 +22,7 @@ INSERT INTO modules (code, name) VALUES
   ('settings','Master Settings'), ('payment_settings','Payment and Delivery Settings'),
   ('cms','Website CMS'), ('support','Support'), ('audit','Audit Log');
 
-INSERT INTO ledger_accounts (code) VALUES ('bank'), ('commission_expense'), ('tds_payable'), ('nano_card_fees');
+INSERT INTO ledger_accounts (code) VALUES ('bank'), ('commission_expense'), ('tds_payable'), ('nano_card_fees'), ('admin_charges');
 
 INSERT INTO states (code, name) VALUES
   ('01','Jammu and Kashmir'), ('02','Himachal Pradesh'), ('03','Punjab'), ('04','Chandigarh'),

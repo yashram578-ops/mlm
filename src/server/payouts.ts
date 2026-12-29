@@ -22,7 +22,7 @@ const more = <T extends { id: number }>(list: T[]) => ({ list: list.slice(0, PAG
 export const olderThan = z.object({ before: memberId.optional() });
 /** A member sees a payout only after two admins approved it. */
 export async function myPayouts(id: number, before?: number) {
-  const [list, total] = await Promise.all([rows<{ id: number }>(pool, `SELECT p.id, d.kind, d.starts_on AS "from", d.ends_on AS "to", p.earned_paise AS "earnedPaise", p.held_before_paise AS "heldBeforePaise", p.nano_fee_paise AS "nanoFeePaise", p.tds_paise AS "tdsPaise", p.net_paise AS "netPaise",
+  const [list, total] = await Promise.all([rows<{ id: number }>(pool, `SELECT p.id, d.kind, d.starts_on AS "from", d.ends_on AS "to", p.earned_paise AS "earnedPaise", p.held_before_paise AS "heldBeforePaise", p.nano_fee_paise AS "nanoFeePaise", p.tds_paise AS "tdsPaise", p.admin_charge_paise AS "adminChargePaise", p.net_paise AS "netPaise",
       p.status, CASE WHEN p.status = 'held' THEN p.hold_reason END AS "holdReason", p.bank_reference AS "bankReference", p.fail_reason AS "failReason", p.paid_at AS "paidAt", k.bank_name AS "bankName", k.bank_account_last4 AS "bankLast4"
     FROM payouts p JOIN payout_runs r ON r.id = p.run_id AND r.status IN ('approved', 'completed') JOIN periods d ON d.id = r.period_id LEFT JOIN kyc_requests k ON k.id = p.kyc_id AND p.status IN ('sent', 'paid', 'failed')
     WHERE p.member_id = $1 AND ($2::bigint IS NULL OR p.id < $2) ORDER BY p.id DESC LIMIT ${PAGE + 1}`, [id, before ?? null]),
@@ -53,7 +53,7 @@ export async function openRun(id: number, q: z.output<typeof runQuery>) {
   const code = asMemberCode(q.search), values: unknown[] = [id, q.from ?? 0], add = (v: unknown) => `$${values.push(v)}`;
   const search = q.search ? `AND p.member_id = ANY(ARRAY(SELECT id FROM members WHERE ${code ? 'member_code' : 'mobile'} = ${add(code ?? q.search)}))` : '', inFile = q.fileId ? `AND p.bank_file_id = ${add(q.fileId)}` : '';
   const list = rows<{ id: number }>(pool, `SELECT p.id, m.id AS "memberId", m.member_code AS code, m.full_name AS name, 'XXXXXX' || m.pan_last4 AS pan, p.same_pan AS "accountsWithSamePan", p.earned_paise AS "earnedPaise", p.lost_paise AS "lostPaise", p.held_before_paise AS "heldBeforePaise",
-      p.nano_fee_paise AS "nanoFeePaise", p.tds_paise AS "tdsPaise", p.net_paise AS "netPaise", p.status, p.hold_reason AS "holdReason", p.bank_file_id AS "fileId", p.bank_reference AS "bankReference", p.fail_reason AS "failReason", p.paid_at AS "paidAt"
+      p.nano_fee_paise AS "nanoFeePaise", p.tds_paise AS "tdsPaise", p.admin_charge_paise AS "adminChargePaise", p.net_paise AS "netPaise", p.status, p.hold_reason AS "holdReason", p.bank_file_id AS "fileId", p.bank_reference AS "bankReference", p.fail_reason AS "failReason", p.paid_at AS "paidAt"
     FROM payouts p JOIN members m ON m.id = p.member_id WHERE p.run_id = $1 AND p.id > $2 ${SHOW[q.show]} ${search} ${inFile} ORDER BY p.id LIMIT ${PAGE + 1}`, values);
   if (q.from) { const { list: payouts, next } = more(await list); return { payouts, next }; }
   const [page, last, earlier, files, byStatus] = await Promise.all([list,

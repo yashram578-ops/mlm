@@ -19,7 +19,7 @@ const COLUMNS = {
   orangeMonthlyMinPaise: 'orange_monthly_min_paise', nanoGreensEachSide: 'nano_greens_each_side', nanoCardFeePaise: 'nano_card_fee_paise',
   nanoBonusEachSide: 'nano_bonus_each_side', nanoBonusPaise: 'nano_bonus_paise', maxAccountsPerPan: 'max_accounts_per_pan',
   maxAccountsPerMobile: 'max_accounts_per_mobile', tdsBp: 'tds_bp', teamRatingRules: 'team_rating_rules',
-  performanceBonusRules: 'performance_bonus_rules',
+  performanceBonusRules: 'performance_bonus_rules', adminChargeBp: 'admin_charge_bp',
 } as const;
 type Field = keyof typeof COLUMNS;
 
@@ -34,13 +34,13 @@ export const planChanges = z.strictObject({
   sponsorIncomePaise: rupees, pairIncomePaise: rupees, weeklyPairLimitPaise: rupees, weekClosesOn: z.int().min(1).max(7).nullable(),
   redValidDays: count.nullable(), orangeUpgradeDays: count.nullable(), orangeMonthlyMinPaise: rupees,
   nanoGreensEachSide: count, nanoCardFeePaise: rupees, nanoBonusEachSide: count, nanoBonusPaise: rupees,
-  maxAccountsPerPan: count, maxAccountsPerMobile: count, tdsBp: percent.nullable(), teamRatingRules: rating.nullable(), performanceBonusRules: performance,
+  maxAccountsPerPan: count, maxAccountsPerMobile: count, tdsBp: percent.nullable(), adminChargeBp: percent, teamRatingRules: rating.nullable(), performanceBonusRules: performance,
   levels: z.array(level).min(1).max(30)
     .refine(l => l.every((x, i) => x.levelNo === i + 1), 'Levels must be numbered 1, 2, 3 and so on.')
     .refine(l => l[0]?.minPairs === 0 && l.every((x, i) => i === 0 || x.minPairs > l[i - 1]!.minPairs), 'Level 1 starts at 0 pairs, and each next level needs more pairs.'),
 }).partial().refine(b => Object.keys(b).length > 0, 'Nothing to change.');
 
-type Amounts = 'greenJoiningPaise' | 'sponsorIncomePaise' | 'pairIncomePaise' | 'weeklyPairLimitPaise' | 'orangeMonthlyMinPaise' | 'nanoGreensEachSide' | 'nanoBonusEachSide' | 'nanoBonusPaise';
+type Amounts = 'greenJoiningPaise' | 'sponsorIncomePaise' | 'pairIncomePaise' | 'weeklyPairLimitPaise' | 'orangeMonthlyMinPaise' | 'nanoGreensEachSide' | 'nanoBonusEachSide' | 'nanoBonusPaise' | 'adminChargeBp';
 export type Plan = Record<Exclude<Field, Amounts>, unknown> & Record<Amounts, number> & {
   id: number; status: 'draft' | 'active'; createdAt: Date; effectiveFrom: string; orangeMinPaise: number | null; weekClosesOn: number | null; teamRatingRules: z.output<typeof rating> | null; levels: Level[] };
 

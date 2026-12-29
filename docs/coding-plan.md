@@ -44,13 +44,13 @@ We build in **8 parts**. After each part you see the test results. When its page
 | 1. Base | Done: 21 of 21, 21 tests pass | Not started |
 | 2. Members and tree | Done: 17 of 17, 21 tests pass | Not started |
 | 3. Products and store | Done: 27 of 27, 15 tests pass | Not started |
-| 4. Orders and payment | Done: 17 of 17, 23 tests pass | Not started |
+| 4. Orders and payment | Done: 18 of 18, 23 tests pass | Not started |
 | 5. Income calculation | Done: 2 of 2, 11 tests pass | Not started |
 | 6. KYC and payouts | Done: 13 of 13, 11 tests pass | Not started |
 | 7. Content, support and reports | Done: 17 of 17, 22 tests pass | Not started |
 | 8. Testing and launch | Done: 1 of 1, 12 tests pass. The client trial and going live come after the pages | Not started |
 
-The API list was made shorter: from 160 to 114 APIs, with no feature removed. The client update added 1, so there are now 115.
+The API list was made shorter: from 160 to 114 APIs, with no feature removed. The client update added 1, and confirming a bank payment added 1, so there are now 116.
 
 ### Client update of 25 December 2026
 
@@ -64,6 +64,10 @@ The API list was made shorter: from 160 to 114 APIs, with no feature removed. Th
 | Payout receipt | Added | 6 |
 | Photo and video gallery | Added | 7 |
 | Flavours and sizes | Added in products, shop, cart, orders and invoices | 3 |
+
+### Old admin panel, 29 December 2026
+
+Six items that the old panel had were added: income details report, bank payment confirmed by hand, the company's bank accounts, admin charge, net amount and growth on the dashboard, and slogan, browser icon and Google map. They have their own tests in `tests/part9.test.ts`.
 
 Part 4 was tested with a **pretend Razorpay** on this computer. It must be tried again with the client's Razorpay test account.
 
@@ -149,15 +153,15 @@ The PDF's 500 hours and 60 days covered only the PDF's features, and 80 of those
 
 ## 8. Which feature is in which part
 
-All 167 features are placed in one part.
+All 174 features are placed in one part.
 
 | Part | Features |
 |---|---|
-| **1** | A2.1–A2.7, A5.6, A13.1–A13.10, A17.1–A17.3, B1.1–B1.3 |
+| **1** | A2.1–A2.7, A5.6, A13.1–A13.11, A17.1–A17.3, B1.1–B1.3 |
 | **2** | A5.1–A5.5, A5.7, B2.4, B4.1–B4.4, B5.1–B5.3, B6.1–B6.6, B10.1, D3.2 |
 | **3** | A3.1–A3.3, A8.1–A8.6, C1.1, C2.1–C2.2, C3.1, C3.3, C4.1, C6.1–C6.3 |
-| **4** | A4.1–A4.4, A6.1–A6.4, A10.1–A10.2, A10.4, A11.1, A14.1–A14.3, B3.1–B3.4, B9.2–B9.3, C4.2, C5.1–C5.3, C7.1, C7.3 |
+| **4** | A4.1–A4.4, A6.1–A6.4, A10.1–A10.2, A10.4, A11.1, A14.1–A14.5, B3.1–B3.4, B9.2–B9.3, C4.2, C5.1–C5.4, C7.1, C7.3 |
 | **5** | B2.1–B2.3, B7.1–B7.6, B9.1, B9.4, D1.1–D1.5 |
 | **6** | A7.1–A7.5, A9.1–A9.8, A11.2–A11.3, B8.1–B8.4, B10.2–B10.5, D3.1 |
-| **7** | A1.1–A1.4, A12.1–A12.5, A15.1–A15.10, A16.1–A16.3, B2.5, B11.1, B12.1–B12.3, C1.2–C1.5, C3.2, D2.1–D2.3 |
+| **7** | A1.1–A1.5, A12.1–A12.6, A15.1–A15.11, A16.1–A16.3, B2.5, B11.1, B12.1–B12.3, C1.2–C1.5, C3.2, D2.1–D2.3 |
 | **8** | D3.3 |

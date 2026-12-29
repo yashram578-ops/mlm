@@ -60,8 +60,10 @@ const KINDS = {
     shape: z.strictObject({ subject: words(150), body: words(1_000), smsApprovalId: z.string().trim().regex(/^\d{5,30}$/, 'Type the approval number.').nullable(), isActive: z.boolean() }) },
 } satisfies Record<string, Kind>;
 export type ContentKind = keyof typeof KINDS;
-const COMPANY = z.strictObject({ phone, whatsapp: phone, email: z.email('Type a correct email.').max(150).nullable(), address: words(300).nullable(), hours: words(150).nullable(), logoId: fileId.nullable(), facebook: site, instagram: site, youtube: site, x: site }).partial();
-type Company = Partial<{ phone: string | null; whatsapp: string | null; email: string | null; address: Words | null; hours: Words | null; logoId: number | null; facebook: string | null; instagram: string | null; youtube: string | null; x: string | null }>;
+/** Only a link to a place on Google Maps. */
+const googleMap = z.string().trim().max(500).regex(/^https:\/\/((www\.)?google\.(com|co\.in)\/maps[/?]|maps\.google\.(com|co\.in)\/|maps\.app\.goo\.gl\/)[^\s\\"'<>]*$/, 'Copy the link from Google Maps.').nullable();
+const COMPANY = z.strictObject({ slogan: words(150).nullable(), iconId: fileId.nullable(), googleMap, phone, whatsapp: phone, email: z.email('Type a correct email.').max(150).nullable(), address: words(300).nullable(), hours: words(150).nullable(), logoId: fileId.nullable(), facebook: site, instagram: site, youtube: site, x: site }).partial();
+type Company = Partial<{ slogan: Words | null; iconId: number | null; googleMap: string | null; phone: string | null; whatsapp: string | null; email: string | null; address: Words | null; hours: Words | null; logoId: number | null; facebook: string | null; instagram: string | null; youtube: string | null; x: string | null }>;
 
 const kindOf = (name: string | undefined): Kind => { if (!name || !Object.hasOwn(KINDS, name)) throw notFound('This list'); return KINDS[name as ContentKind]; };
 /** Which permission is needed for this list. A list without that action does not have it. */
@@ -100,8 +102,8 @@ export const contentShape = (kind: string, isNew: boolean): z.ZodType<Record<str
 };
 /** Adds one (without an id) or changes one. Returns it as it was and as it is now. */
 export async function saveContent(db: Db, kind: string, id: number | undefined, changes: Record<string, unknown>): Promise<{ old?: Item; now: Item }> {
-  const photo = changes.photoId ?? changes.logoId;
-  if (typeof photo === 'number') await checkPhotos(db, [photo], 'content');
+  const photos = [...new Set([changes.photoId, changes.logoId, changes.iconId])].filter(p => typeof p === 'number');
+  if (photos.length) await checkPhotos(db, photos, 'content');
   if (kind === 'company') {
     if (id !== 1) throw notFound('This record');
     await db.query(`SELECT pg_advisory_xact_lock(hashtextextended('company', 0))`);
@@ -142,12 +144,12 @@ export function contentChanged(kind: string, item: Record<string, unknown>): voi
 // ----- For everyone -----
 
 const savedCompany = async (db: Db): Promise<Company> => (await one<{ value: Company }>(db, `SELECT value FROM company_settings WHERE key = 'company'`))?.value ?? {};
-const company = async () => { const c = await savedCompany(pool); return { ...c, logoUrl: photoUrl(c.logoId ?? null) }; };
+const company = async () => { const c = await savedCompany(pool); return { ...c, logoUrl: photoUrl(c.logoId ?? null), iconUrl: photoUrl(c.iconId ?? null) }; };
 const kept = <T>(kind: string, load: () => Promise<T>) => remember(`content:${kind}`, 60, load);
 
 export const storeQuery = z.object({ slug: z.string().max(60).optional(), before: z.iso.datetime({ offset: true }).optional() });
 export async function storeContent(kind: string | undefined, q: z.output<typeof storeQuery>, l: string) {
-  if (kind === 'company') { const { logoId: _, ...c } = await kept(kind, company); return { company: { ...c, address: c.address ? say(c.address, l) : null, hours: c.hours ? say(c.hours, l) : null } }; }
+  if (kind === 'company') { const { logoId: _, iconId: _i, ...c } = await kept(kind, company); return { company: { ...c, slogan: c.slogan ? say(c.slogan, l) : null, address: c.address ? say(c.address, l) : null, hours: c.hours ? say(c.hours, l) : null } }; }
   if (kind === 'faqs') return { faqs: (await kept(kind, () => rows<{ category: Words; question: Words; answer: Words }>(pool, 'SELECT category, question, answer FROM faqs ORDER BY sort_order, id LIMIT 1000'))).map(f => ({ category: say(f.category, l), question: say(f.question, l), answer: say(f.answer, l) })) };
   if (kind === 'pages') {
     const pages = await kept(kind, () => rows<{ slug: string; title: Words; body: Words; updatedAt: Date }>(pool, 'SELECT slug, title, body, updated_at AS "updatedAt" FROM pages WHERE is_published ORDER BY slug LIMIT 200'));

@@ -14,7 +14,7 @@ The words of every page of the online shop, for guests and customers. First read
 
 | Part | Words |
 |---|---|
-| Top | Logo · Search for a product · Language · Cart (2) · **Log in** or **My account** |
+| Top | Logo and slogan · Search for a product · Language · Cart (2) · **Log in** or **My account** |
 | Menu | Home · Products · Blog · Gallery · About us · Contact |
 | Bottom 1 | About us · Contact · Questions and answers · News · Newsletter |
 | Bottom 2 | Privacy · Terms · Delivery · Returns and refunds |
@@ -194,8 +194,8 @@ The same as the blog, and the sign-up box at the end: **Get the next one by emai
 
 | Group | Question | Answer |
 |---|---|---|
-| Orders | How do I pay? | With UPI, card or net banking, or by scanning a QR code. |
-| Orders | When is my order confirmed? | When your payment reaches us. This takes a few seconds, sometimes a few minutes. |
+| Orders | How do I pay? | With UPI, card or net banking, by scanning a QR code, or by bank transfer. |
+| Orders | When is my order confirmed? | When your payment reaches us. This takes a few seconds, sometimes a few minutes. For a bank transfer we look in our bank first, so it can take one working day. |
 | Orders | Money was taken, but my order is not confirmed. What now? | Please do not pay again. We are checking it. You will get a message. |
 | Orders | Where is my order? | Open "My orders" and tap the order. You see every step and the tracking number. |
 | Orders | Can I cancel or return? | Shop customers: please call us. Products bought by members cannot be returned. *(lawyer must check)* |

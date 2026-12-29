@@ -104,7 +104,7 @@ Numbers such as A1.1 are the features in [feature-list.md](feature-list.md).
 | M04 | Cart | Check the products | B3.1 |
 | M05 | MRP or DP | Only Orange: towards Green, or pay less | B3.2 |
 | M06 | Address and summary | Check before paying | B3.1 |
-| M07 | Payment | Pay | B3.1 |
+| M07 | Payment | Pay | B3.1, C5.4 |
 | M08 | Order placed | Confirmed, and is the month complete | B2.2, B9.2 |
 | M09 | My orders | All orders | B3.3 |
 | M13 | Order details | Where is it, invoice, review | B3.3, B3.4 |
@@ -146,11 +146,11 @@ Numbers such as A1.1 are the features in [feature-list.md](feature-list.md).
 |---|---|---|---|
 | A01 | Admin login | Enter with email | A2.6 |
 | A03 | Set your password | First login, or change | A2.6 |
-| A02 | Dashboard | What must be done today | A1.1, A1.2, A1.3, A1.4 |
+| A02 | Dashboard | What must be done today, and sales minus payouts | A1.1, A1.2, A1.3, A1.4, A1.5 |
 | A10 | Retail Orders | List | A4.1, A4.3 |
-| A11 | Retail order | Pack, send, cancel, return | A4.2, A4.4, A10.1 |
+| A11 | Retail order | Pack, send, cancel, return | A4.2, A4.4, A10.1, A14.4 |
 | A12 | Member Orders | List | A6.1, A6.4 |
-| A13 | Member order | Pack and send | A6.2, A6.3, A6.4 |
+| A13 | Member order | Pack and send | A6.2, A6.3, A6.4, A14.4 |
 | A14 | Returns and refunds | Decide, and save the refund | A10.1, A10.2, A10.4 |
 | A15 | Invoices | List and print | A11.1 |
 | A20 | Payout lists | All weeks and months | A9.1, A9.2, A9.3, A9.4 |
@@ -176,14 +176,14 @@ Numbers such as A1.1 are the features in [feature-list.md](feature-list.md).
 | A52 | Stock | Add and correct | A8.3 |
 | A53 | Categories and brands | Lists | A8.2 |
 | A60 | Income settings | All versions | A13.8 |
-| A61 | Change a draft | All amounts and levels | A13.1, A13.2, A13.3, A13.4, A13.5, A13.6, A13.7, A13.9, A13.10 |
-| A62 | Payment and delivery | Razorpay, QR, charges, couriers | A14.1, A14.2, A14.3 |
+| A61 | Change a draft | All amounts and levels | A13.1, A13.2, A13.3, A13.4, A13.5, A13.6, A13.7, A13.9, A13.10, A13.11 |
+| A62 | Payment and delivery | Razorpay, QR, bank transfer, the company's bank accounts, charges, couriers | A14.1, A14.2, A14.3, A14.5 |
 | A70 | Pages | About, privacy and others | A15.1 |
 | A71 | Banners | Home page of the shop | A15.2 |
 | A72 | News | Write news | A15.3 |
 | A73 | FAQs | Questions and answers | A15.4 |
 | A74 | Reviews | Show or delete | A15.5 |
-| A75 | Company details | Logo, phone, links | A15.6 |
+| A75 | Company details | Logo, slogan, browser icon, phone, map, links | A15.6, A15.11 |
 | A76 | Blog | Write articles | A15.7 |
 | A77 | Newsletters | Write and email | A15.8 |
 | A78 | Newsletter readers | List | A15.8 |
@@ -194,7 +194,7 @@ Numbers such as A1.1 are the features in [feature-list.md](feature-list.md).
 | A85 | Tickets | List | A16.1 |
 | A86 | One ticket | Answer | A16.2 |
 | A87 | Ticket topics | List | A16.3 |
-| A55 | Reports | Choose one | A12.1, A12.2, A12.3, A12.4 |
+| A55 | Reports | Choose one | A12.1, A12.2, A12.3, A12.4, A12.6 |
 | A56 | One report | Look and download | A12.5, A11.2, A11.3 |
 | A90 | Activity log | Who did what | A17.1, A17.2, A17.3 |
 
@@ -207,7 +207,7 @@ Numbers such as A1.1 are the features in [feature-list.md](feature-list.md).
 | S03 | Product | Price, choices, reviews | C3.1, C3.2, C3.3 |
 | S04 | Cart | Check the products | C4.1 |
 | S07 | Address and summary | Check before paying | C4.2 |
-| S08 | Payment | Pay | C5.1, C5.2, C5.3 |
+| S08 | Payment | Pay | C5.1, C5.2, C5.3, C5.4 |
 | S09 | Order placed | Done | C5.3 |
 | S05 | Log in | With mobile number | C6.1 |
 | S06 | Create an account | Form | C6.1 |
@@ -254,7 +254,7 @@ For each page, design also: nothing there yet, an error, and (on M01, M02 and M1
 
 | What | Where |
 |---|---|
-| Company name, logo, address, phone, WhatsApp, office hours | Everywhere, M50, S24 |
+| Company name, slogan, logo, browser icon, address, Google map, phone, WhatsApp, office hours | Everywhere, M50, S24 |
 | Product photos and texts | S01, S03, M03 |
 | Banners and their titles | S01 |
 | About us: facts about the company | S22 |

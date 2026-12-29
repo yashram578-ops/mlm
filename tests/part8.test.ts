@@ -17,7 +17,8 @@ const KINDS: Record<string, [string, string][]> = {
   'GET /api/admin/orders/*': [['retail', 'retail_orders:view'], ['member', 'member_orders:view']],
   'GET /api/admin/orders/*/*': [['retail/999999999', 'retail_orders:view'], ['member/999999999', 'member_orders:view']],
   'PATCH /api/admin/orders/*/*': [['retail/999999999', 'retail_orders:edit'], ['member/999999999', 'member_orders:edit']],
-  'GET /api/admin/reports/*': [...['sales', 'income', 'members', 'transactions'].map((r): [string, string] => [r, 'reports:view']), ['gst', 'invoices:view'], ['tds', 'invoices:view'], ['sales?format=csv', 'reports:export'], ['tds?format=csv', 'invoices:export']],
+  'POST /api/admin/orders/*/*/payment': [['retail/999999999/payment', 'retail_orders:confirm_payment'], ['member/999999999/payment', 'member_orders:confirm_payment']],
+  'GET /api/admin/reports/*': [...['sales', 'income', 'income-details', 'members', 'transactions'].map((r): [string, string] => [r, 'reports:view']), ['gst', 'invoices:view'], ['tds', 'invoices:view'], ['sales?format=csv', 'reports:export'], ['tds?format=csv', 'invoices:export']],
   'GET /api/admin/content/*': [...['pages', 'banners', 'news', 'blogs', 'newsletters', 'subscribers', 'gallery', 'faqs', 'reviews', 'company', 'messages', 'sent-messages'].map((k): [string, string] => [k, 'cms:view']), ['topics', 'support:view'], ['announcements', 'Super admin']],
   'POST /api/admin/content/*': [...['pages', 'banners', 'news', 'blogs', 'newsletters', 'gallery', 'faqs'].map((k): [string, string] => [k, 'cms:create']), ['topics', 'support:edit'], ['announcements', 'Super admin']],
   'PATCH /api/admin/content/*/*': [...['pages', 'news', 'blogs', 'newsletters', 'gallery', 'faqs', 'company', 'messages'].map((k): [string, string] => [`${k}/999999999`, 'cms:edit']), ['reviews/999999999', 'cms:approve'], ['topics/999999999', 'support:edit'], ['announcements/999999999', 'Super admin']],
@@ -69,7 +70,7 @@ before(async () => {
 after(async () => { await db.end(); await pool.end(); });
 
 test('the API list and the code have the same APIs', () => {
-  assert.deepEqual(written.map(a => `${a.method} ${a.path}`).sort(), [...coded].sort()); assert.equal(written.length, 115);
+  assert.deepEqual(written.map(a => `${a.method} ${a.path}`).sort(), [...coded].sort()); assert.equal(written.length, 116);
   assert.deepEqual([...new Set(apis.map(a => a.who).filter(w => !isPermission(w)))].sort(), ['Customer', 'Customer, Member', 'Customer, Member, `invoices:view`', 'Everyone', 'Everyone for product photos', 'Green, Orange', 'Logged in', 'Logged in, by purpose', 'Member', 'Monitoring', 'Razorpay', 'Super admin']);
 });
 const OPEN = ['Everyone', 'Everyone for product photos', 'Monitoring', 'Razorpay'], closed = apis.filter(a => !OPEN.includes(a.who)), staff = apis.filter(a => isPermission(a.who) || a.who === 'Super admin');

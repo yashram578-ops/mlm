@@ -16,32 +16,32 @@ import { asMemberCode, PAGE } from './team.ts';
 
 export async function myOrders(actor: Actor, language: string, before: number | undefined) {
   const o = ownerOf(actor);
-  const list = await rows<{ id: number; name: Words; photoId: number | null; createdAt: Date; status: string }>(pool, `
-    SELECT o.id, o.order_no AS "orderNo", o.status, o.purpose, o.price_type AS "priceType", o.total_paise AS "totalPaise", o.created_at AS "createdAt", i.product_name AS name,
+  const list = await rows<{ id: number; name: Words; photoId: number | null; createdAt: Date; payUntil: Date | null; status: string }>(pool, `
+    SELECT o.id, o.order_no AS "orderNo", o.status, o.purpose, o.price_type AS "priceType", o.total_paise AS "totalPaise", o.created_at AS "createdAt", o.pay_until AS "payUntil", i.product_name AS name,
       (SELECT count(*)::int FROM order_items x WHERE x.order_id = o.id) AS "productCount", (SELECT file_id FROM product_images g WHERE g.product_id = i.product_id ORDER BY sort_order LIMIT 1) AS "photoId"
     FROM orders o LEFT JOIN LATERAL (SELECT product_id, product_name FROM order_items WHERE order_id = o.id ORDER BY id LIMIT 1) i ON true
     WHERE o.${o.column} = $1 AND o.id < $2 ORDER BY o.id DESC LIMIT ${PAGE + 1}`, [o.id, before ?? Number.MAX_SAFE_INTEGER]);
-  const orders = list.slice(0, PAGE).map(({ name, photoId, ...x }) => ({ ...x, firstProduct: name && say(name, language), photoUrl: photoUrl(photoId), payBefore: x.status === 'pending' ? payBefore(x.createdAt) : null }));
+  const orders = list.slice(0, PAGE).map(({ name, photoId, payUntil, ...x }) => ({ ...x, firstProduct: name && say(name, language), photoUrl: photoUrl(photoId), payBefore: x.status === 'pending' ? payBefore({ ...x, payUntil }) : null }));
   return { orders, next: list.length > PAGE ? orders.at(-1)!.id : null };
 }
 
 /** My own order, or one that I placed for a new person. */
 export async function orderToPay(actor: Actor, id: number) {
   if (actor.kind === 'admin') throw new ApiError(403, 'NOT_ALLOWED', 'You do not have access to this.');
-  const o = await one<{ id: number; orderNo: string; totalPaise: number; createdAt: Date; status: string }>(pool, `SELECT id, order_no AS "orderNo", total_paise AS "totalPaise", created_at AS "createdAt", status
+  const o = await one<{ id: number; orderNo: string; totalPaise: number; createdAt: Date; payUntil: Date | null; status: string }>(pool, `SELECT id, order_no AS "orderNo", total_paise AS "totalPaise", created_at AS "createdAt", pay_until AS "payUntil", status
     FROM orders WHERE id = $1 AND ${actor.kind === 'customer' ? 'customer_id = $2' : '(member_id = $2 OR placed_by = $2)'}`, [id, actor.kind === 'customer' ? actor.customerId : actor.memberId]);
   if (!o) throw notFound('This order');
   return o;
 }
 
 type Details = {
-  id: number; status: string; createdAt: Date; kind: 'retail' | 'member'; memberId: number | null; paidAt: Date | null; trackingNo: string | null; trackingUrl: string | null;
+  id: number; status: string; createdAt: Date; payUntil: Date | null; kind: 'retail' | 'member'; memberId: number | null; paidAt: Date | null; trackingNo: string | null; trackingUrl: string | null;
   items: { itemId: number; productId: number; name: Words; photoId: number | null; quantity: number; pricePaise: number; myRating: number | null }[]; history: { status: string; at: string; by: string | null; note: string | null }[];
 };
 /** Everything about one order in a single request to the database. */
 const details = (db: Db, id: number, extra: string, joins = '') => one<Details>(db, `
   SELECT o.id, o.order_no AS "orderNo", o.kind, o.status, o.purpose, o.price_type AS "priceType", o.items_paise AS "itemsPaise", o.delivery_paise AS "deliveryPaise", o.total_paise AS "totalPaise", o.ship_to AS "shipTo",
-    o.member_id AS "memberId", o.created_at AS "createdAt", o.paid_at AS "paidAt", k.name AS courier, k.tracking_url AS "trackingUrl", o.tracking_no AS "trackingNo",
+    o.member_id AS "memberId", o.created_at AS "createdAt", o.pay_until AS "payUntil", o.paid_at AS "paidAt", k.name AS courier, k.tracking_url AS "trackingUrl", o.tracking_no AS "trackingNo",
     (SELECT json_agg(json_build_object('itemId', i.id, 'productId', i.product_id, 'name', i.product_name, 'quantity', i.quantity, 'pricePaise', i.price_paise, 'myRating', (SELECT rating FROM product_reviews r WHERE r.order_item_id = i.id),
        'photoId', (SELECT file_id FROM product_images g WHERE g.product_id = i.product_id ORDER BY sort_order LIMIT 1)) ORDER BY i.id) FROM order_items i WHERE i.order_id = o.id) AS items,
     (SELECT json_agg(json_build_object('status', h.status, 'at', h.changed_at, 'by', a.full_name, 'note', h.note) ORDER BY h.id) FROM order_status_history h LEFT JOIN admins a ON a.id = h.changed_by WHERE h.order_id = o.id) AS history,
@@ -52,10 +52,10 @@ const withPhotos = (d: Details, language: string) => (d.items ?? []).map(({ phot
 export async function orderForBuyer(actor: Actor, id: number, language: string) {
   await orderToPay(actor, id);
   const d = (await details(pool, id, `(SELECT json_build_object('refundDuePaise', coalesce(sum(amount_paise) FILTER (WHERE status = 'refund_due'), 0), 'refundedPaise', coalesce(sum(amount_paise) FILTER (WHERE status = 'refunded'), 0)) FROM payments WHERE order_id = o.id) AS refund`))!;
-  const { memberId, history, ...rest } = d;
+  const { memberId, history, payUntil, ...rest } = d;
   // After paying, a member sees the new status and whether this month's purchase is complete.
   const m = d.kind === 'member' && d.paidAt ? await one<{ id: number; type: 'red' | 'orange' | 'green'; mrpTotal: number }>(pool, `SELECT id, type, mrp_total_paise AS "mrpTotal" FROM members WHERE id = $1`, [memberId]) : undefined;
-  return { ...rest, items: withPhotos(d, language), history: (history ?? []).map(({ status, at }) => ({ status, at })), trackingUrl: trackingLink(d), payBefore: d.status === 'pending' ? payBefore(d.createdAt) : null, minutesToPay: MINUTES_TO_PAY, ...(m && { member: (await standing(pool, m)).now }) };
+  return { ...rest, items: withPhotos(d, language), history: (history ?? []).map(({ status, at }) => ({ status, at })), trackingUrl: trackingLink(d), payBefore: d.status === 'pending' ? payBefore(d) : null, minutesToPay: MINUTES_TO_PAY, payByBank: payUntil !== null, ...(m && { member: (await standing(pool, m)).now }) };
 }
 /** Some couriers want the number inside the link, written as {number} in the settings. */
 const trackingLink = (d: Pick<Details, 'trackingUrl' | 'trackingNo'>) => d.trackingUrl && d.trackingNo ? d.trackingUrl.replace(/\{number\}|%7Bnumber%7D/i, encodeURIComponent(d.trackingNo)) : null;
@@ -64,12 +64,12 @@ const trackingLink = (d: Pick<Details, 'trackingUrl' | 'trackingNo'>) => d.track
 
 export type OrderKind = 'retail' | 'member';
 export function readKind(kind: string | undefined): OrderKind { if (kind !== 'retail' && kind !== 'member') throw notFound('This list'); return kind; }
-export const orderStaff = (action: 'view' | 'edit') => (params: { kind?: string }): Permission => readKind(params.kind) === 'retail' ? `retail_orders:${action}` : `member_orders:${action}`;
+export const orderStaff = (action: 'view' | 'edit' | 'confirm_payment') => (params: { kind?: string }): Permission => readKind(params.kind) === 'retail' ? `retail_orders:${action}` : `member_orders:${action}`;
 
 const day = z.iso.date('Type a correct date.'), id = z.coerce.number().int().positive();
 const STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'] as const;
 /** Search by order number, mobile number or member ID. */
-export const listQuery = z.object({ search: z.string().trim().max(50).default(''), status: z.enum(STATUSES).optional(), payment: z.enum(['paid', 'unpaid']).optional(), purpose: z.enum(['joining', 'repurchase']).optional(), from: day.optional(), to: day.optional(), before: id.optional() });
+export const listQuery = z.object({ search: z.string().trim().max(50).default(''), status: z.enum(STATUSES).optional(), payment: z.enum(['paid', 'unpaid', 'bank']).optional(), purpose: z.enum(['joining', 'repurchase']).optional(), from: day.optional(), to: day.optional(), before: id.optional() });
 
 /**
  * Finds the first and last number of the chosen days, so an old month opens as fast as today.
@@ -96,12 +96,12 @@ class Filters {
 export async function listOrders(kind: OrderKind, q: z.output<typeof listQuery>) {
   const f = new Filters(), code = asMemberCode(q.search);
   f.add('o.kind = ?', kind); f.add('o.id < ?', q.before); f.add('o.status = ?', q.status); f.add('o.purpose = ?', kind === 'member' ? q.purpose : undefined);
-  if (q.payment) f.where.push(q.payment === 'paid' ? 'o.paid_at IS NOT NULL' : 'o.paid_at IS NULL');
+  if (q.payment) f.where.push({ paid: 'o.paid_at IS NOT NULL', unpaid: 'o.paid_at IS NULL', bank: `o.status = 'pending' AND o.pay_until IS NOT NULL` }[q.payment]);      // bank: staff must look if the money came
   if (/^\d{10}$/.test(q.search)) f.add(kind === 'retail' ? 'o.customer_id = (SELECT id FROM customers WHERE mobile = ?)' : 'o.member_id = ANY(ARRAY(SELECT id FROM members WHERE mobile = ?))', q.search);
   else if (kind === 'member' && code) f.add('o.member_id = (SELECT id FROM members WHERE member_code = ?)', code);
   else if (q.search) f.add('o.order_no = ?', q.search.toUpperCase());
   await f.days('orders', 'created_at', 'o', q.from, q.to);
-  const list = await rows<{ id: number }>(pool, `SELECT o.id, o.order_no AS "orderNo", o.status, o.purpose, o.price_type AS "priceType", o.total_paise AS "totalPaise", o.created_at AS "createdAt", o.paid_at AS "paidAt",
+  const list = await rows<{ id: number }>(pool, `SELECT o.id, o.order_no AS "orderNo", o.status, o.purpose, o.price_type AS "priceType", o.total_paise AS "totalPaise", o.created_at AS "createdAt", o.paid_at AS "paidAt", o.pay_until AS "payUntil",
       o.ship_to->>'name' AS name, o.ship_to->>'mobile' AS mobile, o.ship_to->>'city' AS city, m.member_code AS "memberCode", m.type AS "memberType", o.tracking_no AS "trackingNo"
     FROM orders o LEFT JOIN members m ON m.id = o.member_id WHERE ${f.sql()} ORDER BY o.id DESC LIMIT ${PAGE + 1}`, f.values);
   const orders = list.slice(0, PAGE);
@@ -110,12 +110,12 @@ export async function listOrders(kind: OrderKind, q: z.output<typeof listQuery>)
 
 export async function orderForStaff(db: Db, kind: OrderKind, id: number) {
   const d = await details(db, id, `coalesce(c.id, m.id) AS "buyerId", m.member_code AS "memberCode", m.type AS "memberType", p.member_code AS "placedByCode", p.full_name AS "placedByName", o.courier_id AS "courierId",
-      (SELECT coalesce(json_agg(json_build_object('method', y.method, 'amountPaise', y.amount_paise, 'status', y.status, 'paymentId', y.provider_payment_id, 'at', y.confirmed_at, 'refundReference', y.refund_reference) ORDER BY y.id), '[]') FROM payments y WHERE y.order_id = o.id AND y.provider_payment_id IS NOT NULL) AS payments,
+      (SELECT coalesce(json_agg(json_build_object('method', y.method, 'amountPaise', y.amount_paise, 'status', y.status, 'paymentId', y.provider_payment_id, 'at', y.confirmed_at, 'refundReference', y.refund_reference, 'confirmedBy', (SELECT full_name FROM admins WHERE id = y.confirmed_by)) ORDER BY y.id), '[]') FROM payments y WHERE y.order_id = o.id AND y.provider_payment_id IS NOT NULL) AS payments,
       (SELECT coalesce(json_agg(json_build_object('kind', e.kind, 'period', r.kind, 'from', r.starts_on, 'to', r.ends_on) ORDER BY e.id), '[]') FROM team_events e JOIN periods r ON r.id = e.period_id WHERE e.order_id = o.id) AS "countedIn",
       (SELECT coalesce(json_agg(json_build_object('id', t.id, 'status', t.status, 'reason', t.reason, 'refundPaise', t.refund_paise, 'createdAt', t.created_at) ORDER BY t.id), '[]') FROM returns t WHERE t.order_id = o.id) AS returns`,
     'LEFT JOIN customers c ON c.id = o.customer_id LEFT JOIN members m ON m.id = o.member_id LEFT JOIN members p ON p.id = o.placed_by');
   if (!d || d.kind !== kind) throw notFound('This order');
-  return { ...d, items: withPhotos(d, 'en'), trackingUrl: trackingLink(d), canMoveTo: movesFrom(kind, d.status), couriers: (await listCouriers(db)).filter(c => c.isActive) };
+  return { ...d, items: withPhotos(d, 'en'), trackingUrl: trackingLink(d), canMoveTo: movesFrom(kind, d.status), canConfirmPayment: d.paidAt === null, couriers: (await listCouriers(db)).filter(c => c.isActive) };
 }
 
 const STEPS = ['confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered'];
@@ -134,7 +134,7 @@ export async function changeOrder(db: Db, kind: OrderKind, id: number, c: z.outp
   const courierId = c.courierId ?? ship.courierId, trackingNo = c.trackingNo ?? ship.trackingNo, moves = c.status !== o.status;
   if (!moves && courierId === ship.courierId && trackingNo === ship.trackingNo) return;                  // a double tap
   if (c.from !== o.status) throw new ApiError(409, 'CHANGED_BY_OTHERS', 'Someone else has changed this order. Please open it again.', { status: o.status });
-  if (o.status === 'pending') throw new ApiError(409, 'NOT_PAID', 'This order is not paid yet. It is confirmed automatically when the money arrives.');
+  if (o.status === 'pending') throw new ApiError(409, 'NOT_PAID', 'This order is not paid yet. It is confirmed when the money arrives.');
   if (o.status === 'cancelled') throw new ApiError(409, 'ORDER_CANCELLED', 'This order is cancelled.');
   if (moves && c.status === 'cancelled' && kind === 'member') throw new ApiError(409, 'MEMBER_ORDER', 'A paid member order cannot be cancelled, because income may depend on it.');
   if (moves && !movesFrom(kind, o.status).includes(c.status)) throw new ApiError(409, 'ALREADY_SENT', 'The parcel is already sent. Record a return instead.');
