@@ -1,6 +1,6 @@
 # Almighty MLM Portal: Test Report, A to Z
 
-Date: 29 December 2026 · Status: All APIs tested. Pages are not made yet.
+Date: 29 December 2026 · Status: All APIs tested. The first 3 admin pages are made and tested in the browser: 45 page tests in the Excel file, sheet "Page tests".
 
 This report shows what we made, in which order, what we tested, what failed, how it was fixed, and how long it took. The test names, results and times in part 4, and the checks in part 5, come from a fresh run of today.
 
@@ -489,7 +489,7 @@ The tree and the pair income were tested again on 26 December 2026, with 1,68,52
 
 | What | Why |
 |---|---|
-| Pages, on phone and computer | They are not made yet |
+| The other pages, on phone and computer | They are not made yet. Admin login, dashboard and set your own password are tested |
 | A real bank transfer | A person must look in the real bank |
 | Real Razorpay payments | We used a pretend Razorpay. The client's account is needed |
 | Real SMS and email | The client must choose the company |

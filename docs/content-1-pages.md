@@ -142,6 +142,8 @@ Numbers such as A1.1 are the features in [feature-list.md](feature-list.md).
 
 ### Super admin panel (53 pages)
 
+Some numbers are not used, such as A04 to A09. They are free for later pages, so nothing is missing.
+
 | Code | Page | Its job | Features |
 |---|---|---|---|
 | A01 | Admin login | Enter with email | A2.6 |

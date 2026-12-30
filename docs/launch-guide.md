@@ -23,7 +23,7 @@ Think of opening a shop. First the building, then the locks, then the goods, the
 | 7 | Trial with a few real people | Client |
 | 8 | Open | Both |
 
-**Not possible yet:** the pages (frontend) are not made. Steps 5 and 7 need them, so launch comes after the pages.
+**Not possible yet:** only 3 pages (frontend) are made: admin login, dashboard and set your own password. Steps 5 and 7 need them, so launch comes after the pages.
 
 ---
 

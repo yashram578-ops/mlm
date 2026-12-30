@@ -1,0 +1,49 @@
+.payouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.payout { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 32px 34px 30px; border: 1px solid var(--line); border-radius: 26px; background: #fff; transition: border-color .2s; }
+.payout:hover { border-color: var(--purple); }
+.payout > span { width: 100%; }
+
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.head b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.025em; }
+.head strong { display: block; margin-top: 8px; font-size: 54px; line-height: 1.05; font-weight: 600; letter-spacing: -.05em; }
+.head > span + span { color: var(--grey); }
+
+.steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 22px 0 20px; padding-bottom: 2px; }
+.steps::before, .steps::after { content: ''; position: absolute; left: 12.5%; top: 12px; height: 8px; border-radius: 4px; }
+.steps::before { right: 12.5%; background: #E4DCEF; }
+.steps::after { width: var(--done); background: var(--purple); }
+.steps > span { position: relative; z-index: 1; display: grid; justify-items: center; gap: 7px; font-size: 15px; color: var(--grey); }
+.steps i { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid #E4DCEF; border-radius: 50%; background: #fff; color: var(--blocked); }
+.steps .done { color: var(--ink); font-weight: 600; }
+.steps .done i { border-color: var(--gold); background: var(--purple); color: #fff; }
+
+.incomes { display: flex; gap: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.incomes > span { flex: 1; font-size: 16px; color: var(--grey); }
+.incomes b { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.025em; color: var(--ink); }
+
+@container (min-width: 900px) and (max-width: 1369px) {
+  .payouts { gap: 16px; }
+  .payout { padding: 28px 24px; border-radius: 24px; }
+  .head { gap: 10px; }
+  .head b { font-size: clamp(20px, 2.2cqi, 22px); }
+  .head strong { font-size: 46px; }
+  .head > span + span { font-size: clamp(14.5px, 1.63cqi, 16px); white-space: nowrap; }
+  .incomes { gap: 14px; }
+  .incomes > span { font-size: 15px; white-space: nowrap; }
+  .incomes b { font-size: 19px; }
+}
+@container (max-width: 899px) { .payouts { grid-template-columns: minmax(0, 1fr); } .payout { padding: 28px; } }
+@container (max-width: 479px) {
+  .payouts { gap: 14px; }
+  .payout { padding: 24px 20px; border-radius: 22px; }
+  .head { flex-direction: column; gap: 6px; }
+  .head strong { margin-top: 4px; font-size: 44px; }
+  .steps { width: calc(100% + 16px) !important; margin: 18px -8px; }
+  .steps > span { font-size: 14px; }
+  .steps i { width: 30px; height: 30px; }
+  .steps::before, .steps::after { top: 11px; }
+  .incomes { gap: 14px; }
+  .incomes > span { font-size: 15px; }
+  .incomes b { font-size: 18px; }
+}
+@container (max-width: 319px) { .incomes { flex-wrap: wrap; } .steps { width: calc(100% + 28px) !important; margin-inline: -14px; } .steps > span { font-size: 13px; letter-spacing: -.02em; } }

@@ -1,5 +1,6 @@
 import { remember } from './cache.ts';
 import { one, pool, rows } from './db.ts';
+import { joiningRules } from './members.ts';
 import type { Permission } from './permissions.ts';
 import { businessNumbers } from './reports.ts';
 import { can, type Actor } from './session.ts';
@@ -8,7 +9,7 @@ type Count = Record<string, number>;
 const START = (part: 'day' | 'month') => `date_trunc('${part}', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata'`;
 /** Counted at most once in a minute, however many admins look at it. */
 const load = () => remember('dashboard', 60, async () => {
-  const [people, fresh, sales, lists, pending] = await Promise.all([
+  const [rules, people, fresh, sales, lists, pending] = await Promise.all([joiningRules(pool),
     rows<{ type: string; status: string; n: number }>(pool, 'SELECT type, status, count(*)::int AS n FROM members GROUP BY type, status'),
     one<Count>(pool, `SELECT count(*) FILTER (WHERE joined_at >= ${START('day')})::int AS "joinedToday", count(*)::int AS "joinedThisMonth" FROM members WHERE joined_at >= ${START('month')}`),
     rows<{ kind: string } & Count>(pool, `SELECT kind, count(*) FILTER (WHERE paid_at >= ${START('day')})::int AS "ordersToday", coalesce(sum(total_paise) FILTER (WHERE paid_at >= ${START('day')}), 0)::bigint AS "todayPaise", count(*)::int AS "ordersThisMonth", sum(total_paise)::bigint AS "thisMonthPaise"
@@ -20,7 +21,7 @@ const load = () => remember('dashboard', 60, async () => {
       (SELECT count(*)::int FROM members WHERE nano_fee_taken_at IS NOT NULL AND nano_card_sent_at IS NULL) AS "nanoCards", (SELECT count(*)::int FROM product_reviews WHERE NOT is_approved) AS reviews, (SELECT count(*)::int FROM products WHERE is_published AND stock - reserved <= low_stock_at) AS "lowStock"`),
   ]);
   const count = (type: string) => people.reduce((t, p) => t + (p.type === type && p.status !== 'blocked' ? p.n : 0), 0);
-  const members = { green: count('green'), orange: count('orange'), red: count('red'), blocked: people.reduce((t, p) => t + (p.status === 'blocked' ? p.n : 0), 0), total: people.reduce((t, p) => t + p.n, 0), ...fresh };
+  const members = { green: count('green'), orange: count('orange'), red: count('red'), blocked: people.reduce((t, p) => t + (p.status === 'blocked' ? p.n : 0), 0), total: people.reduce((t, p) => t + p.n, 0), ...fresh, greenFromPaise: rules?.greenPaise ?? null };
   const none = { ordersToday: 0, todayPaise: 0, ordersThisMonth: 0, thisMonthPaise: 0 }, of = (kind: string) => { const { kind: _, ...s } = sales.find(x => x.kind === kind) ?? { kind, ...none }; return s; };
   return { at: new Date(), members, retailSales: of('retail'), memberSales: of('member'), latestPayouts: lists, pending: pending! };
 });

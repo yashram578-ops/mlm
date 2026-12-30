@@ -331,7 +331,7 @@ In "Who can use it", `members:view` means an admin who has the **View** permissi
 | GET | `/api/member/tickets/:id` | One ticket with its messages | Member | B12.2 |
 | GET | `/api/notifications` | My messages in my language, together with the messages to all members | Logged in | B12.3 |
 | POST | `/api/notifications` | Mark as read | Logged in | B12.3 |
-| GET | `/api/admin/dashboard` | Members, sales, payouts, pending work, and sales minus payouts for 12 months | `dashboard:view` | A1.1, A1.2, A1.3, A1.4, A1.5 |
+| GET | `/api/admin/dashboard` | Members (with the amount that makes a member Green), sales, payouts, pending work, and sales minus payouts for 12 months | `dashboard:view` | A1.1, A1.2, A1.3, A1.4, A1.5 |
 | GET | `/api/admin/reports/:name` | `sales`, `income`, `income-details`, `members`, `transactions`, `gst` or `tds`. With `?format=csv` it is a file for Excel | `reports:view` to look and `reports:export` to download (`invoices:view` and `invoices:export` for GST and TDS) | A11.2, A11.3, A12.1, A12.2, A12.3, A12.4, A12.5, A12.6 |
 | GET | `/api/admin/content/:type` | List of `pages`, `banners`, `news`, `blogs`, `newsletters`, `subscribers`, `gallery`, `announcements`, `faqs`, `topics`, `reviews`, `company`, `messages` or `sent-messages` | `cms:view` (`support:view` for topics, super admin for `announcements`) | A15.1, A15.2, A15.3, A15.4, A15.5, A15.6, A15.7, A15.8, A15.9, A15.10, A16.3, D2.1 |
 | POST | `/api/admin/content/:type` | Add one, or send a message to all members | `cms:create` (`support:edit` for topics, super admin for `announcements`) | A15.1, A15.2, A15.3, A15.4, A15.7, A15.8, A15.9, A15.10 |

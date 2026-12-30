@@ -1,0 +1,93 @@
+/* The three big cards */
+.big { display: grid; grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.big > * { position: relative; min-width: 0; min-height: 372px; padding: 30px 32px; border-radius: 26px; overflow: hidden; }
+.big h3 { font-size: 23px; font-weight: 600; letter-spacing: -.025em; }
+.big strong { font-weight: 600; letter-spacing: -.05em; line-height: 1; }
+.go { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--purple); transition: translate .25s; }
+button:hover .go { translate: 5px 0; }
+
+.orders { background: var(--purple); color: #fff; }
+.orders::before { content: ''; position: absolute; right: -90px; top: -70px; width: 560px; height: 560px; border-radius: 50%; background: #5A2AA2; }
+.orders::after { content: ''; position: absolute; right: 34px; top: 66px; width: 320px; height: 320px; border-radius: 50%; background: #6E3BBB; }
+.orders > * { position: relative; z-index: 1; }
+.orders ul { display: grid; gap: 14px; width: calc(100% - 366px); margin-top: 26px; }
+.orders li button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 18px 16px 18px 22px; border-radius: 20px; background: rgba(255, 255, 255, .12); transition: background-color .25s; }
+.orders li button:hover { background: rgba(255, 255, 255, .2); }
+.orders strong { min-width: 80px; font-size: 66px; }
+.orders li span:not(.go) { flex: 1; font-size: 17px; line-height: 1.3; }
+.orders > img { position: absolute; right: 28px; bottom: 30px; width: 362px; height: auto; }
+
+.kyc { display: flex; flex-direction: column; justify-content: space-between; width: 100%; background: linear-gradient(150deg, #FBE3CC, #F6CFAE); }
+.kyc > svg { position: absolute; right: -8px; top: 74px; }
+.kyc strong { font-size: 112px; line-height: .95; letter-spacing: -.06em; }
+.foot { position: relative; display: flex; align-items: flex-end; justify-content: space-between; width: 100%; }
+
+.payouts { background: linear-gradient(150deg, #E4EBD6, #CBD9B8); }
+.payouts ul { margin-top: 18px; }
+.payouts li button { display: flex; align-items: center; gap: 16px; width: 100%; padding: 16px 0; }
+.payouts li + li button { border-top: 1.5px solid rgba(23, 16, 42, .14); }
+.payouts strong { min-width: 44px; font-size: 64px; }
+.payouts li span:not(.go) { flex: 1; line-height: 1.3; }
+
+/* The small ones below */
+.small { display: flex; flex-wrap: wrap; gap: 1px; margin-top: 20px; border: 1px solid var(--line); border-radius: 26px; background: var(--line); overflow: hidden; }
+.small li { display: grid; flex: 1 1 calc((100% - 3px) / 4); background: #fff; }
+.small button { display: flex; flex-direction: column; padding: 24px 24px 22px; transition: background-color .2s; }
+.small button:hover { background: #F9F6FD; }
+.small button:focus-visible { outline-offset: -4px; }
+.small svg { color: var(--purple); }
+.small strong { margin: 16px 0 4px; font-size: 42px; line-height: 1; font-weight: 600; letter-spacing: -.045em; }
+.none { padding: 44px 24px; border: 1px solid var(--line); border-radius: 26px; background: #fff; text-align: center; font-size: 19px; font-weight: 600; }
+
+@container (min-width: 900px) and (max-width: 1369px) {
+  .big { grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .big > * { min-height: 326px; padding: 26px 18px 26px 20px; border-radius: 24px; }
+  .big h3 { font-size: 21px; }
+  .go { width: 38px; height: 38px; }
+  .orders ul { width: clamp(246px, 23cqi, 311px); margin-top: 22px; }
+  .orders li button { gap: 8px; min-height: 96px; padding: 12px 11px 12px 15px; border-radius: 18px; }
+  .orders strong { min-width: 54px; font-size: 46px; }
+  .orders li span:not(.go), .payouts li span:not(.go) { font-size: clamp(15px, 1.55cqi, 17px); }
+  .orders > img { right: 12px; bottom: 42px; width: calc((100cqi - 32px) * .529 - 42px - clamp(246px, 23cqi, 311px)); }
+  .orders::after { right: -14px; top: 70px; width: min(300px, 25cqi); height: auto; aspect-ratio: 1; }
+  .orders::before { width: 480px; height: 480px; }
+  .payouts strong { min-width: 24px; font-size: 52px; }
+  .payouts li button { gap: 9px; padding: 20px 0; }
+  .kyc strong { font-size: 94px; }
+  .kyc > svg { right: 4px; top: 70px; width: min(190px, 17cqi); height: auto; }
+  .small { margin-top: 16px; }
+  .small button { padding: 22px 16px 20px 18px; font-size: 16px; }
+  .small strong { font-size: 38px; }
+}
+@container (max-width: 899px) {
+  .big { grid-template-columns: 1fr 1fr !important; }
+  .big > * { min-height: 340px; padding: 28px 26px; }
+  .orders, .orders + :last-child, .big > :only-child { grid-column: 1 / -1; }
+  .orders ul { width: calc(100% - 286px); }
+  .orders > img { width: 280px; right: 20px; }
+  .orders::after { width: 260px; height: 260px; right: 26px; top: 90px; }
+}
+@container (max-width: 639px) {
+  .big { grid-template-columns: minmax(0, 1fr) !important; }
+  .big > * { min-height: 0; }
+  .orders ul { width: 100%; margin-top: 20px; }
+  .orders > img { position: relative; right: auto; bottom: auto; display: block; width: min(300px, 86%); margin: 22px auto 0; }
+  .orders::before { right: -160px; top: auto; bottom: -250px; width: 600px; height: 600px; }
+  .orders::after { right: calc(50% - 150px); top: auto; bottom: -50px; width: 300px; height: 300px; }
+  .kyc { height: 260px; }
+  .kyc > svg { right: 14px; top: 22px; width: 168px; height: 139px; }
+}
+@container (max-width: 479px) {
+  .big { gap: 14px; }
+  .big > * { padding: 24px 20px; border-radius: 22px; }
+  .orders li button { padding: 14px 14px 14px 18px; gap: 10px; }
+  .orders strong { min-width: 72px; font-size: 54px; }
+  .payouts strong { font-size: 56px; }
+  .kyc { height: 240px; }
+  .kyc strong { font-size: 92px; }
+  .small { margin-top: 14px; border-radius: 22px; }
+  .small li { flex-basis: calc((100% - 1px) / 2); }
+  .small button { padding: 20px 18px 18px; }
+  .small strong { margin: 12px 0 4px; font-size: 38px; }
+}
+@container (max-width: 319px) { .orders li span:not(.go) { font-size: 16px; } .orders strong { min-width: 58px; font-size: 44px; } }

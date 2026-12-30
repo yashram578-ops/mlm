@@ -1,0 +1,27 @@
+.sales { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+.sales > div { min-width: 0; }
+.sales > div + div { padding-left: 44px; border-left: 1px solid var(--line); }
+.sales h4 { margin-bottom: 18px; font-size: 19px; font-weight: 600; }
+
+.bars { display: flex; align-items: flex-end; gap: 18px; height: 268px; margin-bottom: 20px; }
+.bars i { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+.bars img { position: absolute; left: 50%; bottom: 12px; width: auto; height: auto; max-width: 86%; max-height: 82%; translate: -50% 0; }
+
+.sales dl { display: grid; gap: 18px; }
+.sales dt { font-size: 16px; color: var(--grey); }
+.sales dd { font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -.035em; white-space: nowrap; }
+.sales dd small { display: block; margin-top: 2px; font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--grey); }
+
+@container (max-width: 1411px) { .sales { gap: 28px; } .sales > div + div { padding-left: 28px; } .sales dl { gap: 12px; } .sales dd { font-size: 24px; } }
+@container (min-width: 900px) and (max-width: 1369px) {
+  .sales { gap: 16px; }
+  .sales > div + div { padding-left: 16px; }
+  .sales dl { gap: 8px; }
+  .sales dd { font-size: clamp(16.5px, 1.88cqi, 24px); }
+  .sales dd small, .sales dt { font-size: 15px; }
+  .bars { gap: 12px; }
+}
+@container (max-width: 899px) { .sales dd { font-size: 21px; } }
+@container (max-width: 639px) { .sales { grid-template-columns: minmax(0, 1fr); gap: 32px; } .sales > div + div { padding: 32px 0 0; border-left: 0; border-top: 1px solid var(--line); } .bars { height: 220px; } .sales dd { font-size: 25px; } }
+@container (max-width: 479px) { .sales dd { font-size: 23px; } }
+@container (max-width: 319px) { .sales dd { font-size: 21px; } }

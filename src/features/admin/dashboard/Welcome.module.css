@@ -1,0 +1,20 @@
+.welcome { position: relative; display: flex; align-items: center; height: 312px; border-radius: 28px; background: linear-gradient(#F4F3F7 52%, #F0EAEE 74%, #EDE6EC); overflow: hidden; }
+.welcome img { position: absolute; right: 0; bottom: 0; width: 594px; height: auto; mask: linear-gradient(90deg, transparent, #000 340px); }
+.welcome > div { position: relative; max-width: 520px; padding-left: 52px; }
+.hello { font-size: 54px; line-height: 1.02; font-weight: 600; letter-spacing: -.05em; }
+.text { margin-top: 14px; font-size: 20px; color: var(--soft); }
+.welcome span { display: none; }
+
+@media (max-width: 839px) { .welcome span { display: block; margin-top: 8px; font-size: 16px; color: var(--grey); } }
+@container (max-width: 1249px) { .welcome { height: 276px; } .welcome > div { max-width: 480px; padding-left: 44px; } .hello { font-size: 46px; } .text { margin-top: 12px; font-size: 18px; } .welcome img { width: 524px; } }
+@container (max-width: 899px) { .welcome { height: 236px; align-items: flex-start; } .welcome > div { max-width: 340px; padding: 34px 0 0 32px; } .hello { font-size: 37px; } .text { margin-top: 10px; font-size: 17px; } .welcome img { width: 431px; } }
+@container (min-width: 520px) and (max-width: 639px) { .welcome { height: 218px; } .welcome > div { max-width: 300px; padding: 26px 0 0 26px; } .hello { font-size: 32px; } .text { margin-top: 8px; font-size: 16px; } .welcome img { width: 380px; mask: linear-gradient(90deg, transparent, #000 240px); } }
+@container (max-width: 519px) {
+  .welcome { flex-direction: column; align-items: stretch; height: auto; background: linear-gradient(#F4F3F7 55%, #F0EAEE 82%, #EDE6EC); }
+  .welcome > div { z-index: 1; max-width: none; padding: 20px 20px 0; }
+  .hello { font-size: 30px; }
+  .text { margin-top: 6px; font-size: 16px; }
+  .welcome span { margin-top: 3px; font-size: 15px; }
+  .welcome img { position: relative; order: 1; width: 104%; max-width: none; margin: -34px 0 0 -4%; mask: linear-gradient(transparent, #000 11%); }
+}
+@container (max-width: 319px) { .hello { font-size: 28px; } .welcome img { margin-top: -20px; } }

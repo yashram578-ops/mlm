@@ -1,0 +1,22 @@
+/* The cards of a page look at the width of the page, not of the window. */
+.page { container-type: inline-size; flex: 1 1 0; min-width: 0; padding: 0 48px 60px; }
+.top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; height: 92px; margin: 0 -48px; padding: 0 48px; background: var(--page); }
+.top h1 { font-size: 30px; font-weight: 600; letter-spacing: -.035em; }
+.right { display: flex; align-items: center; gap: 26px; }
+.note { display: flex; align-items: center; gap: 8px; font-size: 16px; white-space: nowrap; color: var(--grey); }
+.logo { display: none; height: auto; }
+
+@media (max-width: 1599px) { .page { padding: 0 32px 48px; } .top { margin: 0 -32px; padding: 0 32px; } }
+@media (max-width: 1359px) {
+  .top { justify-content: flex-start; gap: 22px; }
+  .top h1 { padding-left: 22px; border-left: 1px solid #DDD6E8; font-size: 26px; }
+  .logo { display: block; width: 132px; }
+  .right { margin-left: auto; }
+}
+@media (max-width: 839px) { .note { display: none; } }
+@media (max-width: 699px) {
+  .page { padding: 0 16px calc(var(--phone-menu) + 32px); }
+  .top { height: 68px; margin: 0 -16px 14px; padding: 0 16px; gap: 14px; border-bottom: 1px solid var(--line); }
+  .top h1 { padding-left: 14px; font-size: 20px; }
+  .logo { width: 104px; }
+}

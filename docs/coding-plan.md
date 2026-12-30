@@ -14,7 +14,7 @@ Based on: [feature-list.md](feature-list.md), [income-rules.md](income-rules.md)
 
 Think of building a house: first the foundation, then the walls, then the rooms. Painting comes last.
 
-**Decided: all APIs (backend) are made first, part by part. The pages (frontend) come after that.** Until the pages exist, each part is checked by automatic tests on the real server.
+**Decided: all APIs (backend) are made first, part by part. The pages (frontend) come after that.** Until the pages exist, each part is checked by automatic tests on the real server. The first three pages are made now, see [frontend-structure.md](frontend-structure.md).
 
 We build in **8 parts**. After each part you see the test results. When its pages are ready, you open the website, try it, and say yes or no. The next part starts only after your yes, so a mistake is found early.
 

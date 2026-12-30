@@ -2,6 +2,7 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   poweredByHeader: false,
+  devIndicators: false,          // the small round badge covers the menu on a phone. Errors are still shown
   serverExternalPackages: ['pg'],
   headers: async () => [{
     source: '/:path*',

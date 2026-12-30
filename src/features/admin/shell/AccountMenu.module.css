@@ -1,0 +1,8 @@
+.account { position: relative; }
+.name { display: flex; align-items: center; gap: 11px; padding: 6px; border-radius: 28px; font-weight: 600; white-space: nowrap; }
+.name i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--purple); color: #fff; font-size: 16px; font-style: normal; }
+.account ul { position: absolute; right: 0; top: 62px; z-index: 5; width: 200px; padding: 8px; border-radius: 14px; background: #fff; box-shadow: 0 20px 44px -14px rgba(43, 17, 96, .4); }
+.account li button { display: block; width: 100%; padding: 11px 14px; border-radius: 8px; }
+.account li button:hover { background: var(--purple-faint); }
+@media (max-width: 899px) { .name span { display: none; } }
+@media (max-width: 699px) { .name { padding: 2px; } .name svg { display: none; } }
